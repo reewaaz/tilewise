@@ -1,0 +1,5 @@
+# Only needed to regenerate the bundled dictionary or README images.
+# Building the Android app itself needs no Python packages.
+wordfreq==3.1.1
+nltk>=3.8
+pillow>=10

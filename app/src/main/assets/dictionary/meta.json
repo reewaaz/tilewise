@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-25",
+  "lengths": {
+    "4": {
+      "valid": 3998,
+      "answers": 996
+    },
+    "5": {
+      "valid": 8892,
+      "answers": 1249
+    },
+    "6": {
+      "valid": 15747,
+      "answers": 1436
+    }
+  },
+  "thresholds": {
+    "4": 3.3,
+    "5": 3.2,
+    "6": 3.2
+  },
+  "sources": {
+    "valid": "ENABLE1 + TWL06 (combined, profanity filtered)",
+    "frequency": "wordfreq Zipf frequency (en)",
+    "definitions": "Princeton WordNet 3.0",
+    "profanity": "LDNOOBW English list + manual additions"
+  },
+  "totalValid": 28637,
+  "totalAnswers": 3681,
+  "totalDefinitions": 19684
+}

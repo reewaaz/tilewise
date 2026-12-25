@@ -1,0 +1,25 @@
+# Gradle / Android build output
+.gradle/
+.kotlin/
+build/
+**/build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local signing material — never commit these
+keystore.properties
+*.jks
+*.keystore
+
+# Tooling caches
+tools/.cache/
+__pycache__/
+*.pyc
+
+# OS noise
+.DS_Store
+Thumbs.db
