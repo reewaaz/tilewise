@@ -566,7 +566,8 @@ class TilewiseStateTest {
             assertNotEquals(PuzzleKind.FREE, c.active.kind)
             c.play(c.answer)
         }
-        assertFalse(state.hasUnfinishedDailyToday())
+        // Word Guess is done, but the five extra daily puzzles are still waiting.
+        assertTrue(state.hasUnfinishedDailyToday())
         assertEquals(3, state.stats.overall.wins)
         assertEquals(3, state.stats.overall.played)
         assertEquals(3, state.stats.overall.currentStreak)

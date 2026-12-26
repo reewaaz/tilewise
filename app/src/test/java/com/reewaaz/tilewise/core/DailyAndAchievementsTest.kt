@@ -300,4 +300,23 @@ class DailyAndAchievementsTest {
         assertEquals(100, map.getValue("centurion").current)
         assertNotNull(map.getValue("centurion").badge)
     }
+
+    @Test
+    fun miniDailySolvedDatesCountTowardDailyStreakBadges() {
+        val today = LocalDate.of(2026, 12, 26)
+        val extra = setOf(today, today.minusDays(1), today.minusDays(2))
+        val stats = GameStats().record(GameMode.EASY, won = true, guessCount = 3, hintUsed = false)
+        val progress = Achievements.progress(stats, emptyMap(), today, extra)
+        val devotee = progress.first { it.badge.id == "daily_devotee" }
+        assertTrue(devotee.unlocked)
+        assertEquals(3, devotee.current)
+        assertEquals(0, progress.first { it.badge.id == "daily_sweep" }.current)
+
+        val unlocked = mutableMapOf<String, Long>()
+        val newly = Achievements.unlockNew(stats, emptyMap(), unlocked, nowMillis = 55L, today = today, extraSolvedDates = extra)
+        assertTrue(newly.any { it.id == "daily_devotee" })
+        assertEquals(55L, unlocked["daily_devotee"])
+        // One day is not enough for the 7-day badge.
+        assertFalse(Achievements.progress(stats, emptyMap(), today, setOf(today)).first { it.badge.id == "week_of_words" }.unlocked)
+    }
 }

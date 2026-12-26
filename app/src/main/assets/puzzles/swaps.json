@@ -1,0 +1,354 @@
+[
+  {
+    "solution": [
+      "hair",
+      "aide",
+      "idle",
+      "reef"
+    ],
+    "initial": "hairfdeiadiereel",
+    "par": 5,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "warp",
+      "afar",
+      "rage",
+      "prey"
+    ],
+    "initial": "parparearfgewray",
+    "par": 5,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "arid",
+      "rode",
+      "idea",
+      "dean"
+    ],
+    "initial": "raiedndeadeirdao",
+    "par": 5,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "spit",
+      "pace",
+      "icon",
+      "tent"
+    ],
+    "initial": "tcipttcsieoanpne",
+    "par": 7,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "slam",
+      "lure",
+      "area",
+      "meat"
+    ],
+    "initial": "tlamlrreauesmeaa",
+    "par": 5,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "swan",
+      "wire",
+      "area",
+      "near"
+    ],
+    "initial": "rwanearearnwaesi",
+    "par": 6,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "take",
+      "arid",
+      "kiwi",
+      "edit"
+    ],
+    "initial": "tkariekddiwteaii",
+    "par": 6,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "ship",
+      "hare",
+      "iris",
+      "pest"
+    ],
+    "initial": "shethareispripsi",
+    "par": 6,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "bomb",
+      "odor",
+      "mode",
+      "bred"
+    ],
+    "initial": "boebroodmodedrmb",
+    "par": 6,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "dirt",
+      "idea",
+      "rein",
+      "tank"
+    ],
+    "initial": "naieidnartietrdk",
+    "par": 5,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "grip",
+      "rude",
+      "idle",
+      "peel"
+    ],
+    "initial": "ldrpdureileepeig",
+    "par": 7,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "crew",
+      "ride",
+      "edge",
+      "week"
+    ],
+    "initial": "cegrwieekdreewed",
+    "par": 6,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "scar",
+      "core",
+      "aria",
+      "reap"
+    ],
+    "initial": "sararcreeriacoap",
+    "par": 7,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "cash",
+      "aria",
+      "sign",
+      "hand"
+    ],
+    "initial": "casiarsnihghaand",
+    "par": 5,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "flaw",
+      "lake",
+      "akin",
+      "went"
+    ],
+    "initial": "keawiawefklanlnt",
+    "par": 6,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "swim",
+      "wide",
+      "idea",
+      "mean"
+    ],
+    "initial": "ieswiwdemdiamean",
+    "par": 6,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "bird",
+      "idea",
+      "rear",
+      "dart"
+    ],
+    "initial": "airddibtreredara",
+    "par": 5,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "cast",
+      "afar",
+      "save",
+      "trek"
+    ],
+    "initial": "eestafsrcavatrak",
+    "par": 6,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "sink",
+      "iron",
+      "nose",
+      "knee"
+    ],
+    "initial": "soskinineenrknoe",
+    "par": 5,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "miss",
+      "idol",
+      "solo",
+      "slot"
+    ],
+    "initial": "liisodollssosmot",
+    "par": 7,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "ring",
+      "idol",
+      "node",
+      "glen"
+    ],
+    "initial": "ringeglldodeonin",
+    "par": 5,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "seem",
+      "eddy",
+      "edit",
+      "myth"
+    ],
+    "initial": "setmydydeeetmdih",
+    "par": 6,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "part",
+      "afar",
+      "rate",
+      "trek"
+    ],
+    "initial": "prkteftraaratrae",
+    "par": 6,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "lava",
+      "afar",
+      "vale",
+      "area"
+    ],
+    "initial": "lavafaarvrelaaea",
+    "par": 5,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "grid",
+      "rise",
+      "isle",
+      "deer"
+    ],
+    "initial": "reidgisseilrdeer",
+    "par": 7,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "slam",
+      "late",
+      "atom",
+      "meme"
+    ],
+    "initial": "sleattmemmolaame",
+    "par": 7,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "swim",
+      "wade",
+      "idea",
+      "meat"
+    ],
+    "initial": "dwedwastieaemiam",
+    "par": 6,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "kick",
+      "iron",
+      "cove",
+      "knee"
+    ],
+    "initial": "nickookknieecrve",
+    "par": 7,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "draw",
+      "rice",
+      "acre",
+      "week"
+    ],
+    "initial": "dwerreckacreewia",
+    "par": 5,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "seat",
+      "euro",
+      "aria",
+      "toad"
+    ],
+    "initial": "reutaarsaoieotad",
+    "par": 5,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "rash",
+      "ante",
+      "stir",
+      "hero"
+    ],
+    "initial": "rtsnaorehastheri",
+    "par": 6,
+    "maxSwaps": 10
+  },
+  {
+    "solution": [
+      "calm",
+      "area",
+      "lean",
+      "mane"
+    ],
+    "initial": "ceamarmaelenalna",
+    "par": 6,
+    "maxSwaps": 10
+  }
+]

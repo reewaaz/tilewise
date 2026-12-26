@@ -8,6 +8,9 @@ import com.reewaaz.tilewise.core.DailyResults
 import com.reewaaz.tilewise.core.GameEngine
 import com.reewaaz.tilewise.core.GameMode
 import com.reewaaz.tilewise.core.GameStats
+import com.reewaaz.tilewise.core.MiniGame
+import com.reewaaz.tilewise.core.MiniResult
+import com.reewaaz.tilewise.core.MiniStats
 import com.reewaaz.tilewise.core.PuzzleKind
 import com.reewaaz.tilewise.core.StatsBlock
 import com.reewaaz.tilewise.data.GameStore
@@ -42,10 +45,14 @@ class GameStoreTest {
         assertFalse(store.colorBlindAssist)
         assertFalse(store.hasSeenHowTo)
         assertEquals(GameMode.EASY, store.lastMode)
+        assertTrue(store.soundEnabled)
+        assertEquals(1.0f, store.keyboardScale, 0.0001f)
 
         store.themeMode = ThemeMode.DARK
         store.hapticsEnabled = false
         store.colorBlindAssist = true
+        store.soundEnabled = false
+        store.keyboardScale = 1.25f
         store.hasSeenHowTo = true
         store.lastMode = GameMode.HARD
 
@@ -53,8 +60,52 @@ class GameStoreTest {
         assertEquals(ThemeMode.DARK, reopened.themeMode)
         assertFalse(reopened.hapticsEnabled)
         assertTrue(reopened.colorBlindAssist)
+        assertFalse(reopened.soundEnabled)
+        assertEquals(1.25f, reopened.keyboardScale, 0.0001f)
         assertTrue(reopened.hasSeenHowTo)
         assertEquals(GameMode.HARD, reopened.lastMode)
+
+        // The keyboard height slider is clamped to its supported range.
+        reopened.keyboardScale = 9f
+        assertEquals(GameStore.MAX_KEYBOARD_SCALE, GameStore(context).keyboardScale, 0.0001f)
+        reopened.keyboardScale = 0.1f
+        assertEquals(GameStore.MIN_KEYBOARD_SCALE, GameStore(context).keyboardScale, 0.0001f)
+    }
+
+    @Test
+    fun miniStatsAndMiniDailyResultsRoundTrip() {
+        val stats = mapOf(
+            MiniGame.HIVE to MiniStats(played = 3, wins = 2, currentStreak = 1, maxStreak = 2, bestScore = 48),
+            MiniGame.GROUPS to MiniStats(played = 1, wins = 0, currentStreak = 0, maxStreak = 0, bestScore = 0),
+        )
+        store.saveMiniStats(stats)
+        assertEquals(stats, GameStore(context).loadMiniStats())
+
+        val date = "2026-12-26"
+        val results = mapOf(
+            date to linkedMapOf(
+                MiniGame.HIVE to MiniResult(date, MiniGame.HIVE, won = true, score = 40, moves = 11, summary = "40 points · 11 words · Solid", hintUsed = false),
+                MiniGame.GROUPS to MiniResult(date, MiniGame.GROUPS, won = false, score = 0, moves = 4, summary = "Out of tries · 1/4 groups", hintUsed = true),
+            ),
+        )
+        store.saveMiniDailyResults(results)
+        val loaded = GameStore(context).loadMiniDailyResults()
+        assertEquals(results, loaded)
+    }
+
+    @Test
+    fun resetAlsoClearsMiniRecordsButKeepsNewPreferences() {
+        val date = "2026-12-26"
+        store.saveMiniStats(mapOf(MiniGame.SWAP to MiniStats(played = 1, wins = 1, currentStreak = 1, maxStreak = 1, bestScore = 72)))
+        store.saveMiniDailyResults(mapOf(date to mapOf(MiniGame.LADDER to MiniResult(date, MiniGame.LADDER, won = true, score = 100, moves = 4, summary = "4 steps"))))
+        store.soundEnabled = false
+        store.keyboardScale = 1.35f
+        store.resetProgress()
+        val reopened = GameStore(context)
+        assertTrue(reopened.loadMiniStats().isEmpty())
+        assertTrue(reopened.loadMiniDailyResults().isEmpty())
+        assertFalse(reopened.soundEnabled)
+        assertEquals(1.35f, reopened.keyboardScale, 0.0001f)
     }
 
     @Test
@@ -189,6 +240,8 @@ class GameStoreTest {
         assertEquals(GameStats(), reopened.loadStats())
         assertTrue(reopened.loadDailyResults().isEmpty())
         assertTrue(reopened.loadUnlockedBadges().isEmpty())
+        assertTrue(reopened.loadMiniStats().isEmpty())
+        assertTrue(reopened.loadMiniDailyResults().isEmpty())
         assertNull(reopened.loadActive(GameMode.EASY))
         assertTrue(reopened.loadRecentAnswers(GameMode.EASY).isEmpty())
         // Preferences survive a reset.
@@ -208,11 +261,17 @@ class GameStoreTest {
             .putString("badges_v1", "oops")
             .putString("active_v1_easy", "{broken")
             .putString("recent_v1_easy", "???")
+            .putString("mini_stats_v1", "not json")
+            .putString("mini_daily_v1", "[]")
             .commit()
         val reopened = GameStore(context)
         assertEquals(GameStats(), reopened.loadStats())
         assertTrue(reopened.loadDailyResults().isEmpty())
         assertTrue(reopened.loadUnlockedBadges().isEmpty())
+        assertTrue(reopened.loadMiniStats().isEmpty())
+        assertTrue(reopened.loadMiniDailyResults().isEmpty())
+        assertTrue(reopened.loadMiniStats().isEmpty())
+        assertTrue(reopened.loadMiniDailyResults().isEmpty())
         assertNull(reopened.loadActive(GameMode.EASY))
         assertTrue(reopened.loadRecentAnswers(GameMode.EASY).isEmpty())
     }

@@ -45,6 +45,7 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Settings
@@ -97,6 +98,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.reewaaz.tilewise.audio.LocalSounds
+import com.reewaaz.tilewise.audio.Sfx
 import com.reewaaz.tilewise.core.DailyPuzzle
 import com.reewaaz.tilewise.core.GameEngine
 import com.reewaaz.tilewise.core.GameMode
@@ -126,6 +129,7 @@ fun GameScreen(
     val colors = LocalTileColors.current
     val palette = colors.mode(controller.mode)
     val haptics = LocalHapticFeedback.current
+    val sounds = LocalSounds.current
     val context = LocalContext.current
     val focusRequester = remember { FocusRequester() }
 
@@ -145,15 +149,22 @@ fun GameScreen(
     }
     LaunchedEffect(controller.toast?.id) {
         val current = controller.toast ?: return@LaunchedEffect
-        if (current.tone == ToastTone.ERROR && state.hapticsEnabled) {
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        when (current.tone) {
+            ToastTone.ERROR -> {
+                sounds?.play(Sfx.ERROR, state.soundEnabled)
+                if (state.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            }
+            ToastTone.HINT -> sounds?.play(Sfx.HINT, state.soundEnabled)
+            ToastTone.SUCCESS -> sounds?.play(Sfx.REVEAL, state.soundEnabled)
+            ToastTone.INFO -> Unit
         }
         delay(1900)
         controller.clearToast(current.id)
     }
     LaunchedEffect(controller.resultSheetVisible) {
-        if (controller.resultSheetVisible && state.hapticsEnabled) {
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        if (controller.resultSheetVisible) {
+            sounds?.play(if (controller.won) Sfx.WIN else Sfx.LOSE, state.soundEnabled)
+            if (state.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         }
     }
     LaunchedEffect(controller.mode, controller.puzzleNonce) {
@@ -192,10 +203,11 @@ fun GameScreen(
                 },
         ) {
             val compact = maxHeight < 700.dp
-            val keyHeight = if (compact) 45.dp else 52.dp
-            val rowGap = 6.dp
-            val trayPadding = 9.dp
-            val bottomBlockHeight = keyHeight * 3 + rowGap * 2 + trayPadding * 2
+            val keyboard = keyboardMetrics(compact = compact, scale = state.keyboardScale)
+            val keyHeight = keyboard.keyHeight
+            val rowGap = keyboard.rowGap
+            val trayPadding = keyboard.trayPadding
+            val bottomBlockHeight = keyboard.blockHeight
 
             Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
                 GameTopBar(
@@ -203,6 +215,7 @@ fun GameScreen(
                     palette = palette,
                     hintAvailable = !controller.hintUsed && !controller.completed,
                     dailyDot = state.hasUnfinishedDailyToday(),
+                    onSwitchGame = { state.openGameSwitcher() },
                     onHint = { controller.useHint() },
                     onInsights = { state.openInsights(InsightsTab.STATS) },
                     onDaily = { state.openDailyHub() },
@@ -266,14 +279,16 @@ fun GameScreen(
                     ) { finished ->
                         if (!finished) {
                             GameKeyboard(
-                                mode = controller.mode,
                                 keyStates = controller.keyboard,
                                 palette = palette,
                                 keyHeight = keyHeight,
                                 rowGap = rowGap,
                                 trayPadding = trayPadding,
                                 hapticsEnabled = state.hapticsEnabled,
-                                onKey = { controller.onKey(it) },
+                                onKey = { key ->
+                                    if (key !is KeyPress.Enter) sounds?.play(Sfx.KEY, state.soundEnabled)
+                                    controller.onKey(key)
+                                },
                                 modifier = Modifier.fillMaxSize(),
                             )
                         } else {
@@ -325,6 +340,7 @@ private fun GameTopBar(
     palette: ModePalette,
     hintAvailable: Boolean,
     dailyDot: Boolean,
+    onSwitchGame: () -> Unit,
     onHint: () -> Unit,
     onInsights: () -> Unit,
     onDaily: () -> Unit,
@@ -352,20 +368,34 @@ private fun GameTopBar(
             tint = colors.ink,
         )
         Column(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .clip(RoundedCornerShape(14.dp))
+                .clickable(role = Role.Button, onClick = onSwitchGame)
+                .semantics { contentDescription = "Switch game" }
+                .padding(vertical = 2.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                text = mode.title,
-                style = MaterialTheme.typography.titleSmall.copy(
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 15.5.sp,
-                    letterSpacing = 0.5.sp,
-                ),
-                color = colors.ink,
-                maxLines = 1,
-                softWrap = false,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = mode.title,
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 15.5.sp,
+                        letterSpacing = 0.5.sp,
+                    ),
+                    color = colors.ink,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+                Spacer(Modifier.width(2.dp))
+                Icon(
+                    imageVector = Icons.Outlined.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = colors.inkMuted,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
             Text(
                 text = mode.subtitle,
                 style = MaterialTheme.typography.bodySmall.copy(
@@ -478,15 +508,15 @@ private fun PuzzleCaption(state: TilewiseState, controller: GameController, pale
 }
 
 @Composable
-private fun ToastPill(toast: ToastMessage, modifier: Modifier = Modifier) {
+fun ToastPill(toast: ToastMessage, modifier: Modifier = Modifier) {
     val colors = LocalTileColors.current
     val container = when (toast.tone) {
         ToastTone.ERROR -> colors.error
-        ToastTone.HINT, ToastTone.INFO -> colors.ink
+        ToastTone.HINT, ToastTone.INFO, ToastTone.SUCCESS -> colors.ink
     }
     val content = when (toast.tone) {
         ToastTone.ERROR -> colors.surface
-        ToastTone.HINT, ToastTone.INFO -> colors.backgroundTop
+        ToastTone.HINT, ToastTone.INFO, ToastTone.SUCCESS -> colors.backgroundTop
     }
     val shape = RoundedCornerShape(50)
     Box(
@@ -863,8 +893,7 @@ private fun StateMarker(state: LetterState, color: Color, modifier: Modifier = M
 // --------------------------------------------------------------------- keyboard
 
 @Composable
-private fun GameKeyboard(
-    mode: GameMode,
+fun GameKeyboard(
     keyStates: Map<Char, LetterState>,
     palette: ModePalette,
     keyHeight: Dp,

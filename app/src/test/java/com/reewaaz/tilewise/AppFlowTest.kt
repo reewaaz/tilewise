@@ -3,21 +3,30 @@ package com.reewaaz.tilewise
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import com.reewaaz.tilewise.core.DailyPuzzle
 import com.reewaaz.tilewise.core.GameMode
 import com.reewaaz.tilewise.core.GameStats
 import com.reewaaz.tilewise.core.KeyPress
+import com.reewaaz.tilewise.core.MiniGame
+import com.reewaaz.tilewise.core.wordOfTheDay
 import com.reewaaz.tilewise.core.PuzzleKind
 import com.reewaaz.tilewise.data.GameStore
 import com.reewaaz.tilewise.data.ThemeMode
 import com.reewaaz.tilewise.ui.AppScreen
+import com.reewaaz.tilewise.ui.HiveController
 import com.reewaaz.tilewise.ui.InsightsTab
 import com.reewaaz.tilewise.ui.TilewiseApp
 import com.reewaaz.tilewise.ui.TilewiseState
@@ -33,6 +42,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import androidx.compose.ui.geometry.Offset
 import java.time.LocalDate
 import kotlin.random.Random
 
@@ -211,8 +221,8 @@ class AppFlowTest {
         compose.onNodeWithContentDescription("Daily puzzles").performClick()
         compose.waitForIdle()
         assertEquals(AppScreen.DAILY, state.screen)
-        compose.onNodeWithText("TODAY'S PUZZLES").assertIsDisplayed()
-        compose.onNodeWithText("December 2026").assertIsDisplayed()
+        compose.onNodeWithText("WORD OF THE DAY").assertIsDisplayed()
+        compose.onNodeWithText("December 2026").assertExists()
 
         compose.onNodeWithContentDescription("Back").performClick()
         compose.waitForIdle()
@@ -259,7 +269,7 @@ class AppFlowTest {
         compose.waitForIdle()
         compose.onAllNodesWithText("Not started yet")[0].assertExists()
 
-        compose.onNodeWithText("Easy").performClick()
+        compose.onNodeWithContentDescription("Daily Easy · 4 letters").performClick()
         compose.waitForIdle()
         assertEquals(AppScreen.GAME, state.screen)
         assertEquals(GameMode.EASY, state.currentMode)
@@ -348,6 +358,130 @@ class AppFlowTest {
         assertEquals(AppScreen.GAME, state.screen)
         compose.onNodeWithText("EASY MODE").assertIsDisplayed()
         assertEquals(GameStats(), GameStore(context).loadStats())
+    }
+
+    @Test
+    fun keyboardHeightSliderSoundToggleAndMiniGameKeyboardWorkFromSettings() {
+        val state = launch()
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.waitForIdle()
+        assertEquals(1.0f, state.keyboardScale, 0.001f)
+
+        val scroll = compose.onAllNodes(hasScrollAction())[0]
+        scroll.performScrollToNode(hasContentDescription("Keyboard height slider"))
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Keyboard height slider").performTouchInput {
+            click(Offset(width * 0.8f, height / 2f))
+        }
+        compose.waitForIdle()
+        assertTrue("Slider should make the keyboard taller", state.keyboardScale > 1.2f)
+        assertEquals(state.keyboardScale, GameStore(context).keyboardScale, 0.001f)
+        compose.onNodeWithText("Reset").performClick()
+        compose.waitForIdle()
+        assertEquals(1.0f, state.keyboardScale, 0.001f)
+        assertEquals(1.0f, GameStore(context).keyboardScale, 0.001f)
+
+        // Sound effects toggle persists and plays silently when disabled.
+        scroll.performScrollToNode(hasText("Sound effects"))
+        compose.waitForIdle()
+        compose.onNodeWithText("Sound effects").performClick()
+        compose.waitForIdle()
+        assertFalse(state.soundEnabled)
+        assertFalse(GameStore(context).soundEnabled)
+        compose.onNodeWithText("Sound effects").performClick()
+        compose.waitForIdle()
+        assertTrue(state.soundEnabled)
+
+        // Keyboard height also drives typing puzzles such as Hive.
+        state.updateKeyboardScale(1.25f)
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Switch game").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Hive").performClick()
+        compose.waitForIdle()
+        assertEquals(AppScreen.MINIGAME, state.screen)
+        val hive = state.miniController(MiniGame.HIVE) as HiveController
+        val word = hive.board.curatedWords.first()
+        word.forEach { ch ->
+            compose.onNodeWithContentDescription("Key $ch").performClick()
+        }
+        compose.onNodeWithContentDescription("Enter guess").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(word), hive.foundWords)
+        compose.onNodeWithText("HIVE").assertExists()
+    }
+
+    @Test
+    fun gameSwitcherListsAndOpensAllFiveExtraPuzzles() {
+        val state = launch()
+        compose.onNodeWithContentDescription("Switch game").performClick()
+        compose.waitForIdle()
+        assertTrue(state.showGameSwitcher)
+        compose.onNodeWithText("Pick your next puzzle").assertIsDisplayed()
+        listOf("Hive", "Scramble", "Ladder", "Groups", "Swap").forEach { title ->
+            compose.onNodeWithText(title).assertExists()
+        }
+        // Switch to Hive, then return to Word Guess.
+        compose.onNodeWithText("Hive").performClick()
+        compose.waitForIdle()
+        assertFalse(state.showGameSwitcher)
+        assertEquals(AppScreen.MINIGAME, state.screen)
+        assertEquals(MiniGame.HIVE, state.activeMiniGame)
+        compose.onNodeWithText("Spell words from six letters").assertExists()
+        compose.onNodeWithContentDescription("Back to Word Guess").performClick()
+        compose.waitForIdle()
+        assertEquals(AppScreen.GAME, state.screen)
+        compose.onNodeWithText("EASY MODE").assertIsDisplayed()
+
+        // Switch to Groups and check its board is visible.
+        compose.onNodeWithContentDescription("Switch game").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Groups").performClick()
+        compose.waitForIdle()
+        assertEquals(MiniGame.GROUPS, state.activeMiniGame)
+        assertEquals(AppScreen.MINIGAME, state.screen)
+        compose.onNodeWithText("Find four groups of four").assertIsDisplayed()
+        compose.onNodeWithText("Shuffle words").assertDoesNotExist() // icon-only button
+        compose.onNodeWithContentDescription("Shuffle words").assertIsDisplayed()
+
+        // From a mini game the switcher can jump straight to a different word length.
+        compose.onNodeWithContentDescription("Switch game").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Hard").performClick()
+        compose.waitForIdle()
+        assertEquals(AppScreen.GAME, state.screen)
+        assertEquals(GameMode.HARD, state.currentMode)
+        compose.onNodeWithText("HARD MODE").assertIsDisplayed()
+    }
+
+    @Test
+    fun dailyHubShowsWordOfTheDayAndOpensMiniDailies() {
+        val state = launch()
+        val word = wordOfTheDay(today, state.repository)
+        compose.onNodeWithContentDescription("Daily puzzles").performClick()
+        compose.waitForIdle()
+        assertEquals(AppScreen.DAILY, state.screen)
+        compose.onNodeWithText("WORD OF THE DAY").assertIsDisplayed()
+        compose.onNodeWithText(word.word).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Share Word of the Day").assertExists()
+        compose.onNodeWithText("PUZZLE OF THE DAY").assertIsDisplayed()
+        listOf("Hive", "Scramble", "Ladder", "Groups", "Swap").forEach { title ->
+            compose.onNodeWithText(title).assertExists()
+        }
+        // Tapping the Hive card starts (or resumes) today's deterministic daily Hive.
+        compose.onNodeWithText("Hive").performClick()
+        compose.waitForIdle()
+        assertEquals(AppScreen.MINIGAME, state.screen)
+        val hive = state.miniController(MiniGame.HIVE) as HiveController
+        assertTrue(hive.isDaily)
+        assertEquals(today.toString(), hive.dateKey)
+        assertEquals(state.puzzleRepository.hives[state.puzzleRepository.dailyIndex(today, MiniGame.HIVE)], hive.puzzle)
+        // The calendar button in a mini game header returns to Puzzle of the Day.
+        compose.onNodeWithContentDescription("Puzzle of the Day").performClick()
+        compose.waitForIdle()
+        assertEquals(AppScreen.DAILY, state.screen)
+        compose.onNodeWithText("WORD OF THE DAY").assertIsDisplayed()
     }
 
     // ----------------------------------------------------------------- helpers

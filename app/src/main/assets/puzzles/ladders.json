@@ -1,0 +1,202 @@
+[
+  {
+    "start": "char",
+    "target": "beat",
+    "steps": 4
+  },
+  {
+    "start": "chip",
+    "target": "snap",
+    "steps": 4
+  },
+  {
+    "start": "feat",
+    "target": "puck",
+    "steps": 4
+  },
+  {
+    "start": "gill",
+    "target": "find",
+    "steps": 4
+  },
+  {
+    "start": "hale",
+    "target": "send",
+    "steps": 4
+  },
+  {
+    "start": "haze",
+    "target": "line",
+    "steps": 4
+  },
+  {
+    "start": "leak",
+    "target": "feel",
+    "steps": 4
+  },
+  {
+    "start": "moss",
+    "target": "lush",
+    "steps": 4
+  },
+  {
+    "start": "nerd",
+    "target": "near",
+    "steps": 4
+  },
+  {
+    "start": "pack",
+    "target": "haze",
+    "steps": 4
+  },
+  {
+    "start": "pool",
+    "target": "fair",
+    "steps": 4
+  },
+  {
+    "start": "pump",
+    "target": "dome",
+    "steps": 4
+  },
+  {
+    "start": "reap",
+    "target": "sour",
+    "steps": 4
+  },
+  {
+    "start": "rich",
+    "target": "wake",
+    "steps": 4
+  },
+  {
+    "start": "rink",
+    "target": "bone",
+    "steps": 4
+  },
+  {
+    "start": "risk",
+    "target": "kind",
+    "steps": 4
+  },
+  {
+    "start": "trim",
+    "target": "sham",
+    "steps": 4
+  },
+  {
+    "start": "true",
+    "target": "glee",
+    "steps": 4
+  },
+  {
+    "start": "tune",
+    "target": "cage",
+    "steps": 4
+  },
+  {
+    "start": "vile",
+    "target": "fort",
+    "steps": 4
+  },
+  {
+    "start": "weep",
+    "target": "bead",
+    "steps": 4
+  },
+  {
+    "start": "west",
+    "target": "bash",
+    "steps": 4
+  },
+  {
+    "start": "bald",
+    "target": "push",
+    "steps": 5
+  },
+  {
+    "start": "bone",
+    "target": "rule",
+    "steps": 5
+  },
+  {
+    "start": "camp",
+    "target": "bark",
+    "steps": 5
+  },
+  {
+    "start": "coil",
+    "target": "hard",
+    "steps": 5
+  },
+  {
+    "start": "cola",
+    "target": "sale",
+    "steps": 5
+  },
+  {
+    "start": "fall",
+    "target": "pick",
+    "steps": 5
+  },
+  {
+    "start": "food",
+    "target": "mead",
+    "steps": 5
+  },
+  {
+    "start": "knit",
+    "target": "slew",
+    "steps": 5
+  },
+  {
+    "start": "main",
+    "target": "tape",
+    "steps": 5
+  },
+  {
+    "start": "mist",
+    "target": "page",
+    "steps": 5
+  },
+  {
+    "start": "myth",
+    "target": "core",
+    "steps": 5
+  },
+  {
+    "start": "page",
+    "target": "soak",
+    "steps": 5
+  },
+  {
+    "start": "pale",
+    "target": "jump",
+    "steps": 5
+  },
+  {
+    "start": "rest",
+    "target": "hand",
+    "steps": 5
+  },
+  {
+    "start": "sect",
+    "target": "deer",
+    "steps": 5
+  },
+  {
+    "start": "trek",
+    "target": "plea",
+    "steps": 5
+  },
+  {
+    "start": "wake",
+    "target": "buck",
+    "steps": 5
+  },
+  {
+    "start": "weak",
+    "target": "slab",
+    "steps": 5
+  }
+]

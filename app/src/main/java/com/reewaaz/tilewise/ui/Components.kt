@@ -546,3 +546,24 @@ fun openUrl(context: Context, url: String) {
         // Ignore unavailable handlers.
     }
 }
+
+/** Shared keyboard sizing so the height slider works in every typing game. */
+data class KeyboardMetrics(
+    val keyHeight: Dp,
+    val rowGap: Dp,
+    val trayPadding: Dp,
+    val blockHeight: Dp,
+)
+
+fun keyboardMetrics(compact: Boolean, scale: Float): KeyboardMetrics {
+    val base = if (compact) 45f else 52f
+    val key = (base * scale).coerceIn(34f, 84f)
+    val gap = 6f
+    val padding = 9f
+    return KeyboardMetrics(
+        keyHeight = key.dp,
+        rowGap = gap.dp,
+        trayPadding = padding.dp,
+        blockHeight = (key * 3 + gap * 2 + padding * 2).dp,
+    )
+}

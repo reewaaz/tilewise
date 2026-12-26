@@ -1,0 +1,758 @@
+[
+  {
+    "id": "sunrise-table",
+    "board": [
+      "MUNG",
+      "COFFEE",
+      "MOON",
+      "SUN",
+      "STAR",
+      "TEA",
+      "BOOK",
+      "SMOOTHIE",
+      "PASSPORT",
+      "PINTO",
+      "CALENDAR",
+      "DIARY",
+      "JUICE",
+      "KIDNEY",
+      "STREET",
+      "LIMA"
+    ],
+    "categories": [
+      {
+        "name": "Breakfast drinks",
+        "words": [
+          "COFFEE",
+          "JUICE",
+          "SMOOTHIE",
+          "TEA"
+        ],
+        "difficulty": 0
+      },
+      {
+        "name": "Things with pages",
+        "words": [
+          "BOOK",
+          "CALENDAR",
+          "DIARY",
+          "PASSPORT"
+        ],
+        "difficulty": 1
+      },
+      {
+        "name": "___ light",
+        "words": [
+          "MOON",
+          "STAR",
+          "STREET",
+          "SUN"
+        ],
+        "difficulty": 2
+      },
+      {
+        "name": "Beans",
+        "words": [
+          "KIDNEY",
+          "LIMA",
+          "MUNG",
+          "PINTO"
+        ],
+        "difficulty": 3
+      }
+    ]
+  },
+  {
+    "id": "tree-house-table",
+    "board": [
+      "WINDOW",
+      "BRANCH",
+      "TOP",
+      "FUJI",
+      "FROG",
+      "MENU",
+      "HOUSE",
+      "ICON",
+      "ROOT",
+      "LINE",
+      "CURSOR",
+      "JAZZ",
+      "TRUNK",
+      "GALA",
+      "BRAEBURN",
+      "LEAF"
+    ],
+    "categories": [
+      {
+        "name": "Parts of a tree",
+        "words": [
+          "BRANCH",
+          "LEAF",
+          "ROOT",
+          "TRUNK"
+        ],
+        "difficulty": 0
+      },
+      {
+        "name": "Tree ___",
+        "words": [
+          "FROG",
+          "HOUSE",
+          "LINE",
+          "TOP"
+        ],
+        "difficulty": 1
+      },
+      {
+        "name": "Screen sights",
+        "words": [
+          "CURSOR",
+          "ICON",
+          "MENU",
+          "WINDOW"
+        ],
+        "difficulty": 2
+      },
+      {
+        "name": "Apple varieties",
+        "words": [
+          "BRAEBURN",
+          "FUJI",
+          "GALA",
+          "JAZZ"
+        ],
+        "difficulty": 3
+      }
+    ]
+  },
+  {
+    "id": "game-night-table",
+    "board": [
+      "HAPPY",
+      "GLAD",
+      "PAWN",
+      "BACKGAMMON",
+      "MERRY",
+      "PIANO",
+      "KNIGHT",
+      "CHECKERS",
+      "SUNNY",
+      "ROOK",
+      "BISHOP",
+      "KEYBOARD",
+      "CHESS",
+      "DOMINOES",
+      "MAP",
+      "LOCK"
+    ],
+    "categories": [
+      {
+        "name": "Classic tabletop games",
+        "words": [
+          "BACKGAMMON",
+          "CHECKERS",
+          "CHESS",
+          "DOMINOES"
+        ],
+        "difficulty": 0
+      },
+      {
+        "name": "Chess pieces",
+        "words": [
+          "BISHOP",
+          "KNIGHT",
+          "PAWN",
+          "ROOK"
+        ],
+        "difficulty": 1
+      },
+      {
+        "name": "Cheerful",
+        "words": [
+          "GLAD",
+          "HAPPY",
+          "MERRY",
+          "SUNNY"
+        ],
+        "difficulty": 2
+      },
+      {
+        "name": "Things with keys",
+        "words": [
+          "KEYBOARD",
+          "LOCK",
+          "MAP",
+          "PIANO"
+        ],
+        "difficulty": 3
+      }
+    ]
+  },
+  {
+    "id": "kitchen-table",
+    "board": [
+      "TONGS",
+      "LADLE",
+      "BOIL",
+      "CUP",
+      "FRY",
+      "BAKE",
+      "CHEESE",
+      "LEMON",
+      "PAN",
+      "LIME",
+      "WHISK",
+      "ORANGE",
+      "ROAST",
+      "SPATULA",
+      "GRAPEFRUIT",
+      "SHORT"
+    ],
+    "categories": [
+      {
+        "name": "Ways to cook",
+        "words": [
+          "BAKE",
+          "BOIL",
+          "FRY",
+          "ROAST"
+        ],
+        "difficulty": 0
+      },
+      {
+        "name": "Kitchen utensils",
+        "words": [
+          "LADLE",
+          "SPATULA",
+          "TONGS",
+          "WHISK"
+        ],
+        "difficulty": 1
+      },
+      {
+        "name": "Citrus fruits",
+        "words": [
+          "GRAPEFRUIT",
+          "LEMON",
+          "LIME",
+          "ORANGE"
+        ],
+        "difficulty": 2
+      },
+      {
+        "name": "___ cake",
+        "words": [
+          "CHEESE",
+          "CUP",
+          "PAN",
+          "SHORT"
+        ],
+        "difficulty": 3
+      }
+    ]
+  },
+  {
+    "id": "travel-table",
+    "board": [
+      "ADAPTER",
+      "TICKET",
+      "PASSPORT",
+      "SHELL",
+      "BUS",
+      "CAMERA",
+      "PLANE",
+      "FOOD",
+      "TRAIN",
+      "SIDE",
+      "RUNWAY",
+      "GATE",
+      "HANGAR",
+      "TERMINAL",
+      "FERRY",
+      "HORSE"
+    ],
+    "categories": [
+      {
+        "name": "Modes of transport",
+        "words": [
+          "BUS",
+          "FERRY",
+          "PLANE",
+          "TRAIN"
+        ],
+        "difficulty": 0
+      },
+      {
+        "name": "Travel essentials",
+        "words": [
+          "ADAPTER",
+          "CAMERA",
+          "PASSPORT",
+          "TICKET"
+        ],
+        "difficulty": 1
+      },
+      {
+        "name": "Airport areas",
+        "words": [
+          "GATE",
+          "HANGAR",
+          "RUNWAY",
+          "TERMINAL"
+        ],
+        "difficulty": 2
+      },
+      {
+        "name": "Sea ___",
+        "words": [
+          "FOOD",
+          "HORSE",
+          "SHELL",
+          "SIDE"
+        ],
+        "difficulty": 3
+      }
+    ]
+  },
+  {
+    "id": "music-table",
+    "board": [
+      "TECHNO",
+      "GUITARIST",
+      "FLUTE",
+      "SIDE",
+      "JAZZ",
+      "DRUM",
+      "VIOLIN",
+      "PIANO",
+      "FOOT",
+      "BLUE",
+      "FOLK",
+      "DRUMMER",
+      "BLUES",
+      "KEY",
+      "BASSIST",
+      "SINGER"
+    ],
+    "categories": [
+      {
+        "name": "Musical instruments",
+        "words": [
+          "DRUM",
+          "FLUTE",
+          "PIANO",
+          "VIOLIN"
+        ],
+        "difficulty": 0
+      },
+      {
+        "name": "___ note",
+        "words": [
+          "BLUE",
+          "FOOT",
+          "KEY",
+          "SIDE"
+        ],
+        "difficulty": 1
+      },
+      {
+        "name": "Music genres",
+        "words": [
+          "BLUES",
+          "FOLK",
+          "JAZZ",
+          "TECHNO"
+        ],
+        "difficulty": 2
+      },
+      {
+        "name": "Band members",
+        "words": [
+          "BASSIST",
+          "DRUMMER",
+          "GUITARIST",
+          "SINGER"
+        ],
+        "difficulty": 3
+      }
+    ]
+  },
+  {
+    "id": "wellbeing-table",
+    "board": [
+      "BURN",
+      "BACK",
+      "GLASSES",
+      "LIVER",
+      "COUGH",
+      "KIDNEY",
+      "SNEEZE",
+      "TOOTH",
+      "FEVER",
+      "FLOWER",
+      "EAR",
+      "HEAD",
+      "SNIFFLES",
+      "LUNG",
+      "HEART",
+      "RISE"
+    ],
+    "categories": [
+      {
+        "name": "Organs",
+        "words": [
+          "HEART",
+          "KIDNEY",
+          "LIVER",
+          "LUNG"
+        ],
+        "difficulty": 0
+      },
+      {
+        "name": "Cold symptoms",
+        "words": [
+          "COUGH",
+          "FEVER",
+          "SNEEZE",
+          "SNIFFLES"
+        ],
+        "difficulty": 1
+      },
+      {
+        "name": "Words starting with SUN",
+        "words": [
+          "BURN",
+          "FLOWER",
+          "GLASSES",
+          "RISE"
+        ],
+        "difficulty": 2
+      },
+      {
+        "name": "___ ache",
+        "words": [
+          "BACK",
+          "EAR",
+          "HEAD",
+          "TOOTH"
+        ],
+        "difficulty": 3
+      }
+    ]
+  },
+  {
+    "id": "home-table",
+    "board": [
+      "ALARM",
+      "CLASS",
+      "OVEN",
+      "TOASTER",
+      "PHONE",
+      "LIVING",
+      "FRIDGE",
+      "CHAIR",
+      "TABLE",
+      "TIMER",
+      "BLENDER",
+      "SOFA",
+      "BELL",
+      "BED",
+      "BATH",
+      "SHELF"
+    ],
+    "categories": [
+      {
+        "name": "Furniture",
+        "words": [
+          "CHAIR",
+          "SHELF",
+          "SOFA",
+          "TABLE"
+        ],
+        "difficulty": 0
+      },
+      {
+        "name": "Household appliances",
+        "words": [
+          "BLENDER",
+          "FRIDGE",
+          "OVEN",
+          "TOASTER"
+        ],
+        "difficulty": 1
+      },
+      {
+        "name": "Things that ring",
+        "words": [
+          "ALARM",
+          "BELL",
+          "PHONE",
+          "TIMER"
+        ],
+        "difficulty": 2
+      },
+      {
+        "name": "___ room",
+        "words": [
+          "BATH",
+          "BED",
+          "CLASS",
+          "LIVING"
+        ],
+        "difficulty": 3
+      }
+    ]
+  },
+  {
+    "id": "palette-table",
+    "board": [
+      "SCARLET",
+      "NAVY",
+      "BLACK",
+      "BLUE",
+      "AZURE",
+      "RASP",
+      "TEAL",
+      "SUNFLOWER",
+      "BANANA",
+      "RUBY",
+      "CRIMSON",
+      "CANARY",
+      "STRAW",
+      "MAROON",
+      "COBALT",
+      "LEMON"
+    ],
+    "categories": [
+      {
+        "name": "Shades of red",
+        "words": [
+          "CRIMSON",
+          "MAROON",
+          "RUBY",
+          "SCARLET"
+        ],
+        "difficulty": 0
+      },
+      {
+        "name": "Shades of blue",
+        "words": [
+          "AZURE",
+          "COBALT",
+          "NAVY",
+          "TEAL"
+        ],
+        "difficulty": 1
+      },
+      {
+        "name": "___ berry",
+        "words": [
+          "BLACK",
+          "BLUE",
+          "RASP",
+          "STRAW"
+        ],
+        "difficulty": 2
+      },
+      {
+        "name": "Things that are yellow",
+        "words": [
+          "BANANA",
+          "CANARY",
+          "LEMON",
+          "SUNFLOWER"
+        ],
+        "difficulty": 3
+      }
+    ]
+  },
+  {
+    "id": "outdoors-table",
+    "board": [
+      "FROST",
+      "WATER",
+      "SAND",
+      "BREEZE",
+      "SNOW",
+      "SEAWEED",
+      "NIGHT",
+      "TENT",
+      "LANTERN",
+      "RAIN",
+      "PEBBLE",
+      "SHELL",
+      "COMPASS",
+      "THUNDER",
+      "BACKPACK",
+      "DRIZZLE"
+    ],
+    "categories": [
+      {
+        "name": "Camping gear",
+        "words": [
+          "BACKPACK",
+          "COMPASS",
+          "LANTERN",
+          "TENT"
+        ],
+        "difficulty": 0
+      },
+      {
+        "name": "Weather words",
+        "words": [
+          "BREEZE",
+          "DRIZZLE",
+          "FROST",
+          "THUNDER"
+        ],
+        "difficulty": 1
+      },
+      {
+        "name": "Beach finds",
+        "words": [
+          "PEBBLE",
+          "SAND",
+          "SEAWEED",
+          "SHELL"
+        ],
+        "difficulty": 2
+      },
+      {
+        "name": "___ fall",
+        "words": [
+          "NIGHT",
+          "RAIN",
+          "SNOW",
+          "WATER"
+        ],
+        "difficulty": 3
+      }
+    ]
+  },
+  {
+    "id": "wildlife-table",
+    "board": [
+      "ZEBRA",
+      "KANGAROO",
+      "KITTEN",
+      "CHIPMUNK",
+      "FOAL",
+      "KOALA",
+      "PUPPY",
+      "SHELL",
+      "JELLY",
+      "TIGER",
+      "STAR",
+      "CALF",
+      "OPOSSUM",
+      "SKUNK",
+      "GOLD",
+      "WOMBAT"
+    ],
+    "categories": [
+      {
+        "name": "Animals with stripes",
+        "words": [
+          "CHIPMUNK",
+          "SKUNK",
+          "TIGER",
+          "ZEBRA"
+        ],
+        "difficulty": 0
+      },
+      {
+        "name": "Marsupials",
+        "words": [
+          "KANGAROO",
+          "KOALA",
+          "OPOSSUM",
+          "WOMBAT"
+        ],
+        "difficulty": 1
+      },
+      {
+        "name": "___ fish",
+        "words": [
+          "GOLD",
+          "JELLY",
+          "SHELL",
+          "STAR"
+        ],
+        "difficulty": 2
+      },
+      {
+        "name": "Baby animals",
+        "words": [
+          "CALF",
+          "FOAL",
+          "KITTEN",
+          "PUPPY"
+        ],
+        "difficulty": 3
+      }
+    ]
+  },
+  {
+    "id": "school-table",
+    "board": [
+      "SCIENCE",
+      "PENCIL",
+      "NOTE",
+      "BIOGRAPHY",
+      "HISTORY",
+      "NOVEL",
+      "MYSTERY",
+      "TEXT",
+      "ATLAS",
+      "SHARPENER",
+      "WORK",
+      "MUSIC",
+      "RULER",
+      "ART",
+      "ERASER",
+      "YEAR"
+    ],
+    "categories": [
+      {
+        "name": "School subjects",
+        "words": [
+          "ART",
+          "HISTORY",
+          "MUSIC",
+          "SCIENCE"
+        ],
+        "difficulty": 0
+      },
+      {
+        "name": "Pencil-case items",
+        "words": [
+          "ERASER",
+          "PENCIL",
+          "RULER",
+          "SHARPENER"
+        ],
+        "difficulty": 1
+      },
+      {
+        "name": "___ book",
+        "words": [
+          "NOTE",
+          "TEXT",
+          "WORK",
+          "YEAR"
+        ],
+        "difficulty": 2
+      },
+      {
+        "name": "Kinds of books",
+        "words": [
+          "ATLAS",
+          "BIOGRAPHY",
+          "MYSTERY",
+          "NOVEL"
+        ],
+        "difficulty": 3
+      }
+    ]
+  }
+]

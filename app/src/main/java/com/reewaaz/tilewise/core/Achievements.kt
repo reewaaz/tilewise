@@ -45,11 +45,13 @@ object Achievements {
         stats: GameStats,
         dailyResults: DailyResults,
         today: LocalDate = LocalDate.now(),
+        extraSolvedDates: Set<LocalDate> = emptySet(),
     ): List<BadgeProgress> {
         val overall = stats.overall
         val solvedByMode = GameMode.entries.count { stats.mode(it).wins > 0 }
-        val bestDaily = DailyMetrics.bestStreak(dailyResults)
-        val currentDaily = DailyMetrics.currentStreak(dailyResults, today)
+        val solvedDates = DailyMetrics.solvedDates(dailyResults) + extraSolvedDates
+        val bestDaily = DailyMetrics.bestStreakFromDates(solvedDates)
+        val currentDaily = DailyMetrics.currentStreakFromDates(solvedDates, today)
         val sweeps = DailyMetrics.sweepCount(dailyResults)
         val quick = overall.distribution.getOrElse(0) { 0 } + overall.distribution.getOrElse(1) { 0 }
         val values: Map<String, Int> = mapOf(
@@ -84,9 +86,10 @@ object Achievements {
         unlocked: MutableMap<String, Long>,
         nowMillis: Long = System.currentTimeMillis(),
         today: LocalDate = LocalDate.now(),
+        extraSolvedDates: Set<LocalDate> = emptySet(),
     ): List<Badge> {
         val newly = mutableListOf<Badge>()
-        progress(stats, dailyResults, today).forEach { entry ->
+        progress(stats, dailyResults, today, extraSolvedDates).forEach { entry ->
             if (entry.unlocked && entry.badge.id !in unlocked) {
                 unlocked[entry.badge.id] = nowMillis
                 newly += entry.badge

@@ -5,6 +5,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,11 +32,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -40,6 +46,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,6 +62,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -63,18 +73,24 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.reewaaz.tilewise.BuildConfig
+import com.reewaaz.tilewise.audio.LocalSounds
+import com.reewaaz.tilewise.audio.Sfx
 import com.reewaaz.tilewise.core.LetterState
 import com.reewaaz.tilewise.data.ThemeMode
 import java.text.NumberFormat
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import java.util.Locale
 
 @Composable
 fun SettingsScreen(state: TilewiseState, modifier: Modifier = Modifier) {
     val colors = LocalTileColors.current
     val context = LocalContext.current
+    val sounds = LocalSounds.current
     var showReset by remember { mutableStateOf(false) }
     var showLicences by remember { mutableStateOf(false) }
     val dictStats = remember(state) { state.repository.statistics() }
@@ -154,6 +170,17 @@ fun SettingsScreen(state: TilewiseState, modifier: Modifier = Modifier) {
                         )
                         DividerLine()
                         SettingSwitchRow(
+                            icon = Icons.Outlined.VolumeUp,
+                            title = "Sound effects",
+                            subtitle = "Soft key taps, chimes, hints and win flourishes",
+                            checked = state.soundEnabled,
+                            onCheckedChange = {
+                                state.updateSound(it)
+                                if (it) sounds?.play(Sfx.KEY, true)
+                            },
+                        )
+                        DividerLine()
+                        SettingSwitchRow(
                             icon = Icons.Outlined.Visibility,
                             title = "Colour-blind assist",
                             subtitle = "Adds tick, diamond and dash markers to coloured tiles",
@@ -163,6 +190,11 @@ fun SettingsScreen(state: TilewiseState, modifier: Modifier = Modifier) {
                         if (state.colorBlindAssist) {
                             AssistPreview(modifier = Modifier.padding(bottom = 10.dp))
                         }
+                        DividerLine()
+                        KeyboardHeightSetting(
+                            scale = state.keyboardScale,
+                            onChange = { state.updateKeyboardScale(it) },
+                        )
                         DividerLine()
                         SettingClickRow(
                             icon = Icons.AutoMirrored.Outlined.HelpOutline,
@@ -183,7 +215,7 @@ fun SettingsScreen(state: TilewiseState, modifier: Modifier = Modifier) {
                         SettingClickRow(
                             icon = Icons.Outlined.Refresh,
                             title = "Reset all progress",
-                            subtitle = "Stats, badges, dailies and saved boards",
+                            subtitle = "Stats, badges, dailies, puzzle shelf and saved boards",
                             tint = colors.error,
                             onClick = { showReset = true },
                         )
@@ -215,7 +247,7 @@ fun SettingsScreen(state: TilewiseState, modifier: Modifier = Modifier) {
                         }
                         Spacer(Modifier.height(12.dp))
                         Text(
-                            text = "Three moods, three word lengths, one offline dictionary. No accounts, no ads, no tracking.",
+                            text = "Three word-guess lengths, five extra word puzzles, a daily hub and one offline dictionary. No accounts, no ads, no tracking.",
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 18.sp),
                             color = colors.inkMuted,
                         )
@@ -286,6 +318,193 @@ fun SettingsScreen(state: TilewiseState, modifier: Modifier = Modifier) {
         }
         if (showLicences) {
             LicencesOverlay(onDismiss = { showLicences = false })
+        }
+    }
+}
+
+@Composable
+private fun KeyboardHeightSetting(
+    scale: Float,
+    onChange: (Float) -> Unit,
+) {
+    val colors = LocalTileColors.current
+    val palette = colors.mode(com.reewaaz.tilewise.core.GameMode.MEDIUM)
+    val percent = (scale * 100f).roundToInt()
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 11.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SettingIcon(icon = Icons.Outlined.Keyboard, tint = colors.inkMuted, container = colors.surfaceMuted)
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Keyboard height",
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, fontSize = 14.sp),
+                    color = colors.ink,
+                )
+                Spacer(Modifier.height(1.dp))
+                Text(
+                    text = "Drag to resize the in-game keyboard. Boards and puzzles adapt to fit.",
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp, lineHeight = 15.5.sp),
+                    color = colors.inkMuted,
+                )
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 50.dp, end = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Compact",
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 9.5.sp, letterSpacing = 0.1.sp),
+                color = colors.inkFaint,
+            )
+            KeyboardHeightSlider(
+                scale = scale,
+                onChange = onChange,
+                palette = palette,
+                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+            )
+            Text(
+                text = "Tall",
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 9.5.sp, letterSpacing = 0.1.sp),
+                color = colors.inkFaint,
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 50.dp, end = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            KeyboardHeightPreview(scale = scale)
+            Spacer(Modifier.weight(1f))
+            Text(
+                text = "$percent%",
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, fontSize = 12.5.sp),
+                color = palette.accentText,
+            )
+            if (abs(scale - 1f) > 0.01f) {
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(colors.surfaceMuted)
+                        .clickable(role = Role.Button) { onChange(1f) }
+                        .padding(horizontal = 9.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        text = "Reset",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 9.5.sp, letterSpacing = 0.2.sp),
+                        color = colors.inkMuted,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun KeyboardHeightSlider(
+    scale: Float,
+    onChange: (Float) -> Unit,
+    palette: ModePalette,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalTileColors.current
+    val density = LocalDensity.current
+    var widthPx by remember { mutableIntStateOf(0) }
+    val thumbPx = with(density) { 24.dp.toPx() }
+    val fraction = ((scale - 0.8f) / 0.7f).coerceIn(0f, 1f)
+    val usable = (widthPx - thumbPx).coerceAtLeast(0f)
+    val thumbX = usable * fraction
+    val filledWidth = with(density) { (thumbPx / 2f + thumbX).toDp() }
+
+    fun updateFromX(x: Float) {
+        if (widthPx <= 0) return
+        val span = (widthPx - thumbPx).coerceAtLeast(1f)
+        val f = ((x - thumbPx / 2f) / span).coerceIn(0f, 1f)
+        val raw = 0.8f + f * 0.7f
+        onChange(((raw * 20f).roundToInt() / 20f).coerceIn(0.8f, 1.5f))
+    }
+
+    Box(
+        modifier = modifier
+            .height(42.dp)
+            .onSizeChanged { widthPx = it.width }
+            .pointerInput(widthPx) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    updateFromX(down.position.x)
+                    down.consume()
+                    drag(down.id) { change ->
+                        updateFromX(change.position.x)
+                        change.consume()
+                    }
+                }
+            }
+            .semantics { contentDescription = "Keyboard height slider" },
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(CircleShape)
+                .background(colors.track),
+        )
+        Box(
+            modifier = Modifier
+                .width(filledWidth)
+                .height(6.dp)
+                .clip(CircleShape)
+                .background(palette.accent),
+        )
+        Box(
+            modifier = Modifier
+                .offset { IntOffset(thumbX.roundToInt(), 0) }
+                .size(24.dp)
+                .clip(CircleShape)
+                .background(colors.surface)
+                .border(2.5.dp, palette.accent, CircleShape),
+        )
+    }
+}
+
+@Composable
+private fun KeyboardHeightPreview(scale: Float) {
+    val colors = LocalTileColors.current
+    val palette = colors.mode(com.reewaaz.tilewise.core.GameMode.MEDIUM)
+    val keyHeight = (21f * scale).dp
+    Row(
+        verticalAlignment = Alignment.Bottom,
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        listOf("Q", "W", "E", "R", "T").forEach { letter ->
+            Box(
+                modifier = Modifier
+                    .size(width = 21.dp, height = keyHeight)
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(colors.keyBg)
+                    .border(1.dp, colors.keyBorder, RoundedCornerShape(5.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = letter,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 8.sp, letterSpacing = 0.sp),
+                    color = colors.keyText,
+                )
+            }
+        }
+        Box(
+            modifier = Modifier
+                .size(width = 34.dp, height = keyHeight)
+                .clip(RoundedCornerShape(5.dp))
+                .background(palette.enter),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "GO",
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold, fontSize = 7.5.sp, letterSpacing = 0.3.sp),
+                color = palette.onEnter,
+            )
         }
     }
 }

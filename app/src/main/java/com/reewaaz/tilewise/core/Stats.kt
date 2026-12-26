@@ -94,8 +94,13 @@ object DailyMetrics {
     fun playedModes(dailyResults: DailyResults, date: LocalDate): Set<GameMode> =
         dailyResults[date.toString()]?.keys ?: emptySet()
 
-    fun currentStreak(dailyResults: DailyResults, today: LocalDate = LocalDate.now()): Int {
-        val solved = solvedDates(dailyResults)
+    fun currentStreak(dailyResults: DailyResults, today: LocalDate = LocalDate.now()): Int =
+        currentStreakFromDates(solvedDates(dailyResults), today)
+
+    fun bestStreak(dailyResults: DailyResults): Int =
+        bestStreakFromDates(solvedDates(dailyResults))
+
+    fun currentStreakFromDates(solved: Set<LocalDate>, today: LocalDate = LocalDate.now()): Int {
         var cursor = if (today in solved) today else today.minusDays(1)
         var streak = 0
         while (cursor in solved) {
@@ -105,13 +110,13 @@ object DailyMetrics {
         return streak
     }
 
-    fun bestStreak(dailyResults: DailyResults): Int {
-        val dates = solvedDates(dailyResults).sorted()
-        if (dates.isEmpty()) return 0
+    fun bestStreakFromDates(dates: Set<LocalDate>): Int {
+        val sorted = dates.sorted()
+        if (sorted.isEmpty()) return 0
         var best = 1
         var run = 1
-        for (i in 1 until dates.size) {
-            run = if (dates[i - 1].plusDays(1) == dates[i]) run + 1 else 1
+        for (i in 1 until sorted.size) {
+            run = if (sorted[i - 1].plusDays(1) == sorted[i]) run + 1 else 1
             if (run > best) best = run
         }
         return best
@@ -127,7 +132,7 @@ object DailyMetrics {
             day to wonModes(dailyResults, day).isNotEmpty()
         }
 
-    private fun solvedDates(dailyResults: DailyResults): Set<LocalDate> =
+    fun solvedDates(dailyResults: DailyResults): Set<LocalDate> =
         dailyResults.entries
             .mapNotNull { (key, results) ->
                 if (results.values.any { it.won }) DailyPuzzle.parseDateKeyOrNull(key) else null

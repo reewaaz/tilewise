@@ -72,6 +72,8 @@ import com.reewaaz.tilewise.core.Achievements
 import com.reewaaz.tilewise.core.BadgeProgress
 import com.reewaaz.tilewise.core.DailyMetrics
 import com.reewaaz.tilewise.core.GameMode
+import com.reewaaz.tilewise.core.MiniGame
+import com.reewaaz.tilewise.core.MiniStats
 import com.reewaaz.tilewise.core.StatsBlock
 import com.reewaaz.tilewise.core.WordEntry
 import java.text.NumberFormat
@@ -182,8 +184,8 @@ private fun StatsTab(state: TilewiseState) {
     val colors = LocalTileColors.current
     val stats = state.stats
     val overall = stats.overall
-    val dailyStreak = DailyMetrics.currentStreak(state.dailyResults, state.today)
-    val bestDaily = DailyMetrics.bestStreak(state.dailyResults)
+    val dailyStreak = state.dailyStreak()
+    val bestDaily = state.bestDailyStreak()
     val filter = state.statsModeFilter
     val distributionBlock = filter?.let { stats.mode(it) } ?: overall
     val filterPalette = filter?.let { colors.mode(it) }
@@ -274,7 +276,7 @@ private fun StatsTab(state: TilewiseState) {
                         color = colors.inkMuted,
                     )
                     Spacer(Modifier.height(8.dp))
-                    WeekStrip(dailyResults = state.dailyResults, today = state.today)
+                    WeekStrip(solvedDays = state.allDailySolvedDates(), today = state.today)
                     Spacer(Modifier.height(7.dp))
                     Text(
                         text = if (bestDaily > 0) "Best: $bestDaily ${if (bestDaily == 1) "day" else "days"}" else "Solve a daily to begin",
@@ -436,6 +438,79 @@ private fun StatsTab(state: TilewiseState) {
             }
         }
 
+        Spacer(Modifier.height(12.dp))
+        SoftCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp),
+        ) {
+            Text(
+                text = "Puzzle shelf",
+                modifier = Modifier.padding(horizontal = 4.dp),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold, fontSize = 16.sp),
+                color = colors.ink,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = "Hive, Scramble, Ladder, Groups and Swap",
+                modifier = Modifier.padding(horizontal = 4.dp),
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                color = colors.inkMuted,
+            )
+            Spacer(Modifier.height(8.dp))
+            MiniGame.entries.forEach { game ->
+                val block = state.miniStats[game] ?: MiniStats()
+                val palette = colors.mode(game.accentMode)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(palette.accentSoft),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = miniGameIcon(game),
+                            contentDescription = null,
+                            tint = palette.accentText,
+                            modifier = Modifier.size(17.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = game.title,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, fontSize = 13.5.sp),
+                            color = colors.ink,
+                        )
+                        Text(
+                            text = if (block.played == 0) "Not played yet" else "${block.played} played · ${block.winRatePercent}% solved · streak ${block.currentStreak}",
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                            color = colors.inkMuted,
+                            maxLines = 1,
+                        )
+                    }
+                    if (block.bestScore > 0) {
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                text = "${block.bestScore}",
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold, fontSize = 14.sp),
+                                color = palette.accentText,
+                            )
+                            Text(
+                                text = "best",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 9.sp, letterSpacing = 0.2.sp),
+                                color = colors.inkMuted,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         if (overall.played == 0) {
             Spacer(Modifier.height(12.dp))
             Text(
@@ -460,9 +535,12 @@ private fun StatsTab(state: TilewiseState) {
 }
 
 @Composable
-private fun WeekStrip(dailyResults: com.reewaaz.tilewise.core.DailyResults, today: LocalDate) {
+private fun WeekStrip(solvedDays: Set<LocalDate>, today: LocalDate) {
     val colors = LocalTileColors.current
-    val days = DailyMetrics.lastSevenDays(dailyResults, today)
+    val days = (6 downTo 0).map { offset ->
+        val day = today.minusDays(offset.toLong())
+        day to (day in solvedDays)
+    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceEvenly,
@@ -650,8 +728,9 @@ private fun ModeStatRow(
 @Composable
 private fun BadgesTab(state: TilewiseState) {
     val colors = LocalTileColors.current
-    val progress = remember(state.stats, state.dailyResults, state.today, state.unlockedBadges) {
-        Achievements.progress(state.stats, state.dailyResults, state.today)
+    val extraSolvedDates = remember(state.miniDailyResults) { state.miniSolvedDates() }
+    val progress = remember(state.stats, state.dailyResults, state.today, state.unlockedBadges, extraSolvedDates) {
+        Achievements.progress(state.stats, state.dailyResults, state.today, extraSolvedDates)
     }
     val unlockedCount = progress.count { it.unlocked || state.unlockedBadges.containsKey(it.badge.id) }
     val total = Achievements.all.size

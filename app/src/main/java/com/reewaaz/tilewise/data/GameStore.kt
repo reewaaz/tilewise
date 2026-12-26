@@ -7,6 +7,11 @@ import com.reewaaz.tilewise.core.DailyResults
 import com.reewaaz.tilewise.core.GameEngine
 import com.reewaaz.tilewise.core.GameMode
 import com.reewaaz.tilewise.core.GameStats
+import com.reewaaz.tilewise.core.MiniDailyResults
+import com.reewaaz.tilewise.core.MiniGame
+import com.reewaaz.tilewise.core.MiniResult
+import com.reewaaz.tilewise.core.MiniStats
+import com.reewaaz.tilewise.core.MiniStatsMap
 import com.reewaaz.tilewise.core.PuzzleKind
 import com.reewaaz.tilewise.core.StatsBlock
 import org.json.JSONArray
@@ -44,6 +49,17 @@ class GameStore(context: Context) {
     var colorBlindAssist: Boolean
         get() = prefs.getBoolean(KEY_ASSIST, false)
         set(value) = prefs.edit().putBoolean(KEY_ASSIST, value).apply()
+
+    var soundEnabled: Boolean
+        get() = prefs.getBoolean(KEY_SOUND, true)
+        set(value) = prefs.edit().putBoolean(KEY_SOUND, value).apply()
+
+    /** On-screen keyboard height multiplier. 1.0 is the design default. */
+    var keyboardScale: Float
+        get() = prefs.getFloat(KEY_KEYBOARD_SCALE, 1.0f).coerceIn(MIN_KEYBOARD_SCALE, MAX_KEYBOARD_SCALE)
+        set(value) = prefs.edit()
+            .putFloat(KEY_KEYBOARD_SCALE, value.coerceIn(MIN_KEYBOARD_SCALE, MAX_KEYBOARD_SCALE))
+            .apply()
 
     var hasSeenHowTo: Boolean
         get() = prefs.getBoolean(KEY_SEEN_HOW_TO, false)
@@ -169,6 +185,89 @@ class GameStore(context: Context) {
         prefs.edit().putString(KEY_BADGES, root.toString()).apply()
     }
 
+    // -------------------------------------------------------- mini-game records
+
+    fun loadMiniStats(): MiniStatsMap {
+        val raw = prefs.getString(KEY_MINI_STATS, null) ?: return emptyMap()
+        return runCatching {
+            val root = JSONObject(raw)
+            val result = LinkedHashMap<MiniGame, MiniStats>()
+            MiniGame.entries.forEach { game ->
+                val obj = root.optJSONObject(game.id) ?: return@forEach
+                result[game] = MiniStats(
+                    played = obj.optInt("played", 0),
+                    wins = obj.optInt("wins", 0),
+                    currentStreak = obj.optInt("currentStreak", 0),
+                    maxStreak = obj.optInt("maxStreak", 0),
+                    bestScore = obj.optInt("bestScore", 0),
+                ).sanitized()
+            }
+            result
+        }.getOrDefault(emptyMap())
+    }
+
+    fun saveMiniStats(stats: MiniStatsMap) {
+        val root = JSONObject()
+        stats.forEach { (game, block) ->
+            root.put(
+                game.id,
+                JSONObject()
+                    .put("played", block.played)
+                    .put("wins", block.wins)
+                    .put("currentStreak", block.currentStreak)
+                    .put("maxStreak", block.maxStreak)
+                    .put("bestScore", block.bestScore),
+            )
+        }
+        prefs.edit().putString(KEY_MINI_STATS, root.toString()).apply()
+    }
+
+    fun loadMiniDailyResults(): MiniDailyResults {
+        val raw = prefs.getString(KEY_MINI_DAILY, null) ?: return emptyMap()
+        return runCatching {
+            val root = JSONObject(raw)
+            val result = LinkedHashMap<String, Map<MiniGame, MiniResult>>()
+            root.keys().forEach { dateKey ->
+                val dayObj = root.optJSONObject(dateKey) ?: return@forEach
+                val byGame = LinkedHashMap<MiniGame, MiniResult>()
+                MiniGame.entries.forEach { game ->
+                    val obj = dayObj.optJSONObject(game.id) ?: return@forEach
+                    byGame[game] = MiniResult(
+                        dateKey = dateKey,
+                        game = game,
+                        won = obj.optBoolean("won", false),
+                        score = obj.optInt("score", 0),
+                        moves = obj.optInt("moves", 0),
+                        summary = obj.optString("summary", ""),
+                        hintUsed = obj.optBoolean("hintUsed", false),
+                    )
+                }
+                if (byGame.isNotEmpty()) result[dateKey] = byGame
+            }
+            result
+        }.getOrDefault(emptyMap())
+    }
+
+    fun saveMiniDailyResults(results: MiniDailyResults) {
+        val root = JSONObject()
+        results.forEach { (dateKey, byGame) ->
+            val dayObj = JSONObject()
+            byGame.forEach { (game, entry) ->
+                dayObj.put(
+                    game.id,
+                    JSONObject()
+                        .put("won", entry.won)
+                        .put("score", entry.score)
+                        .put("moves", entry.moves)
+                        .put("summary", entry.summary)
+                        .put("hintUsed", entry.hintUsed),
+                )
+            }
+            root.put(dateKey, dayObj)
+        }
+        prefs.edit().putString(KEY_MINI_DAILY, root.toString()).apply()
+    }
+
     // ----------------------------------------------------------- active boards
 
     fun loadActive(mode: GameMode): ActiveGame? {
@@ -247,6 +346,8 @@ class GameStore(context: Context) {
         editor.remove(KEY_STATS)
         editor.remove(KEY_DAILY)
         editor.remove(KEY_BADGES)
+        editor.remove(KEY_MINI_STATS)
+        editor.remove(KEY_MINI_DAILY)
         GameMode.entries.forEach { mode ->
             editor.remove(activeKey(mode))
             editor.remove(recentKey(mode))
@@ -267,5 +368,11 @@ class GameStore(context: Context) {
         private const val KEY_STATS = "stats_v1"
         private const val KEY_DAILY = "daily_v1"
         private const val KEY_BADGES = "badges_v1"
+        private const val KEY_MINI_STATS = "mini_stats_v1"
+        private const val KEY_MINI_DAILY = "mini_daily_v1"
+        private const val KEY_SOUND = "sound_enabled"
+        private const val KEY_KEYBOARD_SCALE = "keyboard_scale"
+        const val MIN_KEYBOARD_SCALE = 0.8f
+        const val MAX_KEYBOARD_SCALE = 1.5f
     }
 }

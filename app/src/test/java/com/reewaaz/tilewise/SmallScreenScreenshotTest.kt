@@ -8,9 +8,16 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import com.reewaaz.tilewise.core.GameMode
+import com.reewaaz.tilewise.core.MiniGame
 import com.reewaaz.tilewise.core.KeyPress
+import com.reewaaz.tilewise.core.LadderEngine
 import com.reewaaz.tilewise.data.GameStore
+import com.reewaaz.tilewise.ui.GroupsController
+import com.reewaaz.tilewise.ui.HiveController
 import com.reewaaz.tilewise.ui.InsightsTab
+import com.reewaaz.tilewise.ui.LadderController
+import com.reewaaz.tilewise.ui.MiniController
+import com.reewaaz.tilewise.ui.SwapController
 import com.reewaaz.tilewise.ui.TilewiseApp
 import com.reewaaz.tilewise.ui.TilewiseState
 import org.junit.Rule
@@ -134,5 +141,89 @@ class SmallScreenScreenshotTest {
         state.openInsights(InsightsTab.STATS)
         compose.setContent { TilewiseApp(state) }
         capture("small_07_stats.png")
+    }
+
+    // ------------------------------------------------------------- v1.1 screens
+
+    private fun submitMiniWord(controller: MiniController, word: String) {
+        word.forEach { controller.onKey(KeyPress.Letter(it)) }
+        controller.onKey(KeyPress.Enter)
+    }
+
+    @Test
+    fun smallHiveBoard() {
+        val state = freshState()
+        state.switchToMini(MiniGame.HIVE)
+        val c = state.miniController(MiniGame.HIVE) as HiveController
+        submitMiniWord(c, c.board.curatedWords.first())
+        "AR".forEach { c.onKey(KeyPress.Letter(it)) }
+        compose.setContent { TilewiseApp(state) }
+        capture("small_08_hive.png")
+    }
+
+    @Test
+    fun smallLadderBoard() {
+        val state = freshState()
+        state.switchToMini(MiniGame.LADDER)
+        val c = state.miniController(MiniGame.LADDER) as LadderController
+        val path = LadderEngine.shortestPath(c.puzzle.start, c.puzzle.target, 4, state.repository)!!
+        submitMiniWord(c, path[1])
+        path[2].take(2).forEach { c.onKey(KeyPress.Letter(it)) }
+        compose.setContent { TilewiseApp(state) }
+        capture("small_09_ladder.png")
+    }
+
+    @Test
+    fun smallGroupsBoard() {
+        val state = freshState()
+        state.switchToMini(MiniGame.GROUPS)
+        val c = state.miniController(MiniGame.GROUPS) as GroupsController
+        c.puzzle.categories[0].words.forEach { c.toggleWord(it) }
+        c.submitSelection()
+        c.puzzle.categories[1].words.take(1).forEach { c.toggleWord(it) }
+        c.puzzle.categories[2].words.take(1).forEach { c.toggleWord(it) }
+        compose.setContent { TilewiseApp(state) }
+        capture("small_10_groups.png")
+    }
+
+    @Test
+    fun smallSwapBoard() {
+        val state = freshState()
+        state.switchToMini(MiniGame.SWAP)
+        val c = state.miniController(MiniGame.SWAP) as SwapController
+        c.onTileClick(4)
+        compose.setContent { TilewiseApp(state) }
+        capture("small_11_swap.png")
+    }
+
+    @Test
+    fun smallGameSwitcher() {
+        val state = freshState()
+        state.openGameSwitcher()
+        compose.setContent { TilewiseApp(state) }
+        capture("small_12_switcher.png")
+    }
+
+    @Test
+    fun smallHardWithTallestKeyboard() {
+        val state = freshState()
+        state.updateKeyboardScale(1.5f)
+        state.selectMode(GameMode.HARD)
+        state.playCandidate(listOf("PLANET", "SILVER", "GARDEN"))
+        state.playCandidate(listOf("CRADLE", "FLOWER", "BRIDGE"))
+        state.typeDraft("ST")
+        compose.setContent { TilewiseApp(state) }
+        capture("small_13_hard_tall_keyboard.png")
+    }
+
+    @Test
+    fun smallHiveWithTallKeyboard() {
+        val state = freshState()
+        state.updateKeyboardScale(1.5f)
+        state.switchToMini(MiniGame.HIVE)
+        val c = state.miniController(MiniGame.HIVE) as HiveController
+        submitMiniWord(c, c.board.curatedWords.first())
+        compose.setContent { TilewiseApp(state) }
+        capture("small_14_hive_tall_keyboard.png")
     }
 }

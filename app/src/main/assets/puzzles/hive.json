@@ -1,0 +1,482 @@
+[
+  {
+    "center": "r",
+    "outer": [
+      "c",
+      "e",
+      "o",
+      "t",
+      "v"
+    ],
+    "wordCount": 16,
+    "maxScore": 46
+  },
+  {
+    "center": "n",
+    "outer": [
+      "a",
+      "c",
+      "i",
+      "o",
+      "t"
+    ],
+    "wordCount": 16,
+    "maxScore": 43
+  },
+  {
+    "center": "k",
+    "outer": [
+      "a",
+      "e",
+      "r",
+      "s",
+      "t"
+    ],
+    "wordCount": 16,
+    "maxScore": 43
+  },
+  {
+    "center": "t",
+    "outer": [
+      "b",
+      "e",
+      "l",
+      "r",
+      "u"
+    ],
+    "wordCount": 16,
+    "maxScore": 42
+  },
+  {
+    "center": "i",
+    "outer": [
+      "e",
+      "f",
+      "g",
+      "n",
+      "r"
+    ],
+    "wordCount": 16,
+    "maxScore": 42
+  },
+  {
+    "center": "s",
+    "outer": [
+      "a",
+      "i",
+      "n",
+      "r",
+      "t"
+    ],
+    "wordCount": 16,
+    "maxScore": 42
+  },
+  {
+    "center": "i",
+    "outer": [
+      "a",
+      "e",
+      "p",
+      "r",
+      "s"
+    ],
+    "wordCount": 16,
+    "maxScore": 40
+  },
+  {
+    "center": "c",
+    "outer": [
+      "a",
+      "e",
+      "l",
+      "s",
+      "u"
+    ],
+    "wordCount": 16,
+    "maxScore": 39
+  },
+  {
+    "center": "n",
+    "outer": [
+      "a",
+      "e",
+      "i",
+      "m",
+      "r"
+    ],
+    "wordCount": 16,
+    "maxScore": 39
+  },
+  {
+    "center": "l",
+    "outer": [
+      "a",
+      "b",
+      "e",
+      "n",
+      "u"
+    ],
+    "wordCount": 16,
+    "maxScore": 39
+  },
+  {
+    "center": "r",
+    "outer": [
+      "e",
+      "n",
+      "o",
+      "p",
+      "s"
+    ],
+    "wordCount": 16,
+    "maxScore": 39
+  },
+  {
+    "center": "o",
+    "outer": [
+      "e",
+      "k",
+      "r",
+      "s",
+      "t"
+    ],
+    "wordCount": 16,
+    "maxScore": 39
+  },
+  {
+    "center": "n",
+    "outer": [
+      "e",
+      "g",
+      "r",
+      "t",
+      "u"
+    ],
+    "wordCount": 16,
+    "maxScore": 39
+  },
+  {
+    "center": "n",
+    "outer": [
+      "c",
+      "e",
+      "i",
+      "s",
+      "t"
+    ],
+    "wordCount": 16,
+    "maxScore": 38
+  },
+  {
+    "center": "n",
+    "outer": [
+      "e",
+      "i",
+      "s",
+      "t",
+      "v"
+    ],
+    "wordCount": 16,
+    "maxScore": 38
+  },
+  {
+    "center": "t",
+    "outer": [
+      "e",
+      "o",
+      "q",
+      "r",
+      "u"
+    ],
+    "wordCount": 16,
+    "maxScore": 38
+  },
+  {
+    "center": "c",
+    "outer": [
+      "a",
+      "d",
+      "e",
+      "n",
+      "r"
+    ],
+    "wordCount": 16,
+    "maxScore": 37
+  },
+  {
+    "center": "u",
+    "outer": [
+      "e",
+      "m",
+      "r",
+      "s",
+      "t"
+    ],
+    "wordCount": 16,
+    "maxScore": 37
+  },
+  {
+    "center": "s",
+    "outer": [
+      "a",
+      "e",
+      "n",
+      "o",
+      "r"
+    ],
+    "wordCount": 16,
+    "maxScore": 37
+  },
+  {
+    "center": "s",
+    "outer": [
+      "a",
+      "e",
+      "h",
+      "k",
+      "r"
+    ],
+    "wordCount": 16,
+    "maxScore": 37
+  },
+  {
+    "center": "a",
+    "outer": [
+      "g",
+      "l",
+      "n",
+      "o",
+      "s"
+    ],
+    "wordCount": 16,
+    "maxScore": 37
+  },
+  {
+    "center": "a",
+    "outer": [
+      "b",
+      "c",
+      "n",
+      "o",
+      "r"
+    ],
+    "wordCount": 16,
+    "maxScore": 36
+  },
+  {
+    "center": "i",
+    "outer": [
+      "a",
+      "e",
+      "l",
+      "n",
+      "t"
+    ],
+    "wordCount": 16,
+    "maxScore": 36
+  },
+  {
+    "center": "i",
+    "outer": [
+      "e",
+      "g",
+      "l",
+      "n",
+      "r"
+    ],
+    "wordCount": 16,
+    "maxScore": 36
+  },
+  {
+    "center": "p",
+    "outer": [
+      "c",
+      "e",
+      "i",
+      "r",
+      "y"
+    ],
+    "wordCount": 16,
+    "maxScore": 36
+  },
+  {
+    "center": "r",
+    "outer": [
+      "d",
+      "e",
+      "i",
+      "m",
+      "n"
+    ],
+    "wordCount": 16,
+    "maxScore": 36
+  },
+  {
+    "center": "e",
+    "outer": [
+      "i",
+      "n",
+      "o",
+      "r",
+      "s"
+    ],
+    "wordCount": 16,
+    "maxScore": 36
+  },
+  {
+    "center": "e",
+    "outer": [
+      "h",
+      "i",
+      "n",
+      "r",
+      "s"
+    ],
+    "wordCount": 16,
+    "maxScore": 36
+  },
+  {
+    "center": "e",
+    "outer": [
+      "g",
+      "i",
+      "l",
+      "n",
+      "s"
+    ],
+    "wordCount": 16,
+    "maxScore": 36
+  },
+  {
+    "center": "r",
+    "outer": [
+      "a",
+      "i",
+      "n",
+      "s",
+      "t"
+    ],
+    "wordCount": 16,
+    "maxScore": 36
+  },
+  {
+    "center": "e",
+    "outer": [
+      "b",
+      "l",
+      "s",
+      "t",
+      "u"
+    ],
+    "wordCount": 16,
+    "maxScore": 36
+  },
+  {
+    "center": "t",
+    "outer": [
+      "a",
+      "d",
+      "e",
+      "r",
+      "v"
+    ],
+    "wordCount": 16,
+    "maxScore": 35
+  },
+  {
+    "center": "l",
+    "outer": [
+      "b",
+      "d",
+      "e",
+      "n",
+      "o"
+    ],
+    "wordCount": 16,
+    "maxScore": 35
+  },
+  {
+    "center": "l",
+    "outer": [
+      "c",
+      "e",
+      "o",
+      "r",
+      "v"
+    ],
+    "wordCount": 16,
+    "maxScore": 35
+  },
+  {
+    "center": "k",
+    "outer": [
+      "a",
+      "b",
+      "e",
+      "m",
+      "r"
+    ],
+    "wordCount": 16,
+    "maxScore": 35
+  },
+  {
+    "center": "m",
+    "outer": [
+      "a",
+      "b",
+      "e",
+      "k",
+      "r"
+    ],
+    "wordCount": 16,
+    "maxScore": 35
+  },
+  {
+    "center": "n",
+    "outer": [
+      "a",
+      "e",
+      "i",
+      "k",
+      "t"
+    ],
+    "wordCount": 16,
+    "maxScore": 35
+  },
+  {
+    "center": "g",
+    "outer": [
+      "e",
+      "i",
+      "l",
+      "n",
+      "r"
+    ],
+    "wordCount": 16,
+    "maxScore": 35
+  },
+  {
+    "center": "r",
+    "outer": [
+      "c",
+      "e",
+      "k",
+      "l",
+      "o"
+    ],
+    "wordCount": 16,
+    "maxScore": 35
+  },
+  {
+    "center": "o",
+    "outer": [
+      "c",
+      "e",
+      "k",
+      "n",
+      "r"
+    ],
+    "wordCount": 16,
+    "maxScore": 35
+  }
+]

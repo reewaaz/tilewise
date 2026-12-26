@@ -18,9 +18,19 @@ import com.reewaaz.tilewise.core.DailyResult
 import com.reewaaz.tilewise.core.GameMode
 import com.reewaaz.tilewise.core.GameStats
 import com.reewaaz.tilewise.core.KeyPress
+import com.reewaaz.tilewise.core.LadderEngine
+import com.reewaaz.tilewise.core.MiniGame
+import com.reewaaz.tilewise.core.MiniResult
+import com.reewaaz.tilewise.core.MiniStats
 import com.reewaaz.tilewise.data.GameStore
 import com.reewaaz.tilewise.data.ThemeMode
+import com.reewaaz.tilewise.ui.GroupsController
+import com.reewaaz.tilewise.ui.HiveController
 import com.reewaaz.tilewise.ui.InsightsTab
+import com.reewaaz.tilewise.ui.LadderController
+import com.reewaaz.tilewise.ui.ScrambleController
+import com.reewaaz.tilewise.ui.SwapController
+import com.reewaaz.tilewise.ui.MiniController
 import com.reewaaz.tilewise.ui.TilewiseApp
 import com.reewaaz.tilewise.ui.TilewiseState
 import org.junit.Rule
@@ -118,6 +128,29 @@ class AppScreenshotTest {
         Achievements.unlockNew(stats, dailies, unlocked, nowMillis = 1_798_000_000_000L, today = today)
         if ("daily_devotee" !in unlocked) unlocked["daily_devotee"] = 1_798_000_000_000L
         store.saveUnlockedBadges(unlocked)
+
+        // Extra puzzles: stats for the puzzle shelf + a few daily results for the hub and calendar.
+        store.saveMiniStats(
+            mapOf(
+                MiniGame.HIVE to MiniStats(played = 9, wins = 7, currentStreak = 2, maxStreak = 4, bestScore = 52),
+                MiniGame.SCRAMBLE to MiniStats(played = 6, wins = 4, currentStreak = 1, maxStreak = 3, bestScore = 24),
+                MiniGame.LADDER to MiniStats(played = 8, wins = 8, currentStreak = 3, maxStreak = 5, bestScore = 100),
+                MiniGame.GROUPS to MiniStats(played = 5, wins = 3, currentStreak = 0, maxStreak = 2, bestScore = 75),
+                MiniGame.SWAP to MiniStats(played = 4, wins = 2, currentStreak = 1, maxStreak = 2, bestScore = 74),
+            ),
+        )
+        val miniDaily = linkedMapOf<String, MutableMap<MiniGame, MiniResult>>()
+        fun mini(date: LocalDate, game: MiniGame, won: Boolean, score: Int, moves: Int, summary: String, hint: Boolean = false) {
+            val key = date.toString()
+            miniDaily.getOrPut(key) { linkedMapOf() }[game] = MiniResult(key, game, won, score, moves, summary, hint)
+        }
+        mini(LocalDate.of(2026, 12, 23), MiniGame.SCRAMBLE, true, 18, 8, "8 words · 18 points")
+        mini(LocalDate.of(2026, 12, 24), MiniGame.HIVE, true, 45, 10, "45 points · 10 words · Solid")
+        mini(LocalDate.of(2026, 12, 24), MiniGame.LADDER, true, 100, 4, "4 steps")
+        mini(LocalDate.of(2026, 12, 25), MiniGame.HIVE, true, 48, 11, "48 points · 11 words · Solid")
+        mini(LocalDate.of(2026, 12, 25), MiniGame.SCRAMBLE, true, 21, 9, "9 words · 21 points")
+        mini(LocalDate.of(2026, 12, 25), MiniGame.LADDER, true, 88, 4, "4 steps · hint used", hint = true)
+        store.saveMiniDailyResults(miniDaily)
     }
 
     private fun freshState(dark: Boolean = false, seeded: Boolean = true, seenHowTo: Boolean = true): TilewiseState {
@@ -369,5 +402,139 @@ class AppScreenshotTest {
         compose.waitForIdle()
         compose.onAllNodes(hasScrollAction())[0].performTouchInput { swipeUp() }
         capture("23_badges_scrolled.png", settleMillis = 700)
+    }
+
+    // --------------------------------------------------------------- v1.1 screens
+
+    private fun TilewiseState.submitMiniWord(controller: MiniController, word: String) {
+        word.forEach { controller.onKey(KeyPress.Letter(it)) }
+        controller.onKey(KeyPress.Enter)
+        if (controller.resultSheetVisible) controller.dismissResultSheet()
+    }
+
+    @Test
+    fun gameSwitcher() {
+        val state = freshState()
+        state.openGameSwitcher()
+        compose.setContent { TilewiseApp(state) }
+        capture("24_game_switcher.png")
+    }
+
+    @Test
+    fun hiveScreen() {
+        val state = freshState()
+        state.switchToMini(MiniGame.HIVE)
+        val c = state.miniController(MiniGame.HIVE) as HiveController
+        c.useHint()
+        val next = c.board.curatedWords.first { it !in c.foundSet && it.length <= 5 }
+        state.submitMiniWord(c, next)
+        "AR".forEach { c.onKey(KeyPress.Letter(it)) }
+        compose.setContent { TilewiseApp(state) }
+        capture("25_hive.png")
+    }
+
+    @Test
+    fun scrambleScreen() {
+        val state = freshState()
+        state.switchToMini(MiniGame.SCRAMBLE)
+        val c = state.miniController(MiniGame.SCRAMBLE) as ScrambleController
+        state.submitMiniWord(c, c.board.curatedWords.first())
+        c.board.curatedWords.getOrNull(1)?.let { if (c.draft.length + it.length <= 6) Unit }
+        "ST".forEach { c.onKey(KeyPress.Letter(it)) }
+        compose.setContent { TilewiseApp(state) }
+        capture("26_scramble.png")
+    }
+
+    @Test
+    fun ladderScreen() {
+        val state = freshState()
+        state.switchToMini(MiniGame.LADDER)
+        val c = state.miniController(MiniGame.LADDER) as LadderController
+        val path = LadderEngine.shortestPath(c.puzzle.start, c.puzzle.target, 4, state.repository)!!
+        state.submitMiniWord(c, path[1])
+        if (path.size > 2) path[2].take(2).forEach { c.onKey(KeyPress.Letter(it)) }
+        compose.setContent { TilewiseApp(state) }
+        capture("27_ladder.png")
+    }
+
+    @Test
+    fun groupsScreen() {
+        val state = freshState()
+        state.switchToMini(MiniGame.GROUPS)
+        val c = state.miniController(MiniGame.GROUPS) as GroupsController
+        val puzzle = c.puzzle
+        puzzle.categories[0].words.forEach { c.toggleWord(it) }
+        c.submitSelection()
+        puzzle.categories[1].words.take(2).forEach { c.toggleWord(it) }
+        compose.setContent { TilewiseApp(state) }
+        capture("28_groups.png")
+    }
+
+    @Test
+    fun swapScreen() {
+        val state = freshState()
+        state.switchToMini(MiniGame.SWAP)
+        val c = state.miniController(MiniGame.SWAP) as SwapController
+        c.onTileClick(0)
+        compose.setContent { TilewiseApp(state) }
+        capture("29_swap.png")
+    }
+
+    @Test
+    fun groupsResultOverlay() {
+        val state = freshState()
+        state.switchToMini(MiniGame.GROUPS)
+        val c = state.miniController(MiniGame.GROUPS) as GroupsController
+        val puzzle = c.puzzle
+        puzzle.categories[1].words.forEach { c.toggleWord(it) }
+        c.submitSelection() // one deliberate mistake
+        listOf(0, 2, 3).forEach { cat ->
+            puzzle.categories[cat].words.forEach { c.toggleWord(it) }
+            c.submitSelection()
+        }
+        compose.setContent { TilewiseApp(state) }
+        capture("30_mini_result.png")
+    }
+
+    @Test
+    fun statsWithPuzzleShelf() {
+        val state = freshState()
+        state.openInsights(InsightsTab.STATS)
+        compose.setContent { TilewiseApp(state) }
+        compose.waitForIdle()
+        compose.onAllNodes(hasScrollAction())[0].performTouchInput { swipeUp() }
+        compose.onAllNodes(hasScrollAction())[0].performTouchInput { swipeUp() }
+        capture("31_stats_shelf.png", settleMillis = 700)
+    }
+
+    @Test
+    fun hardModeWithTallKeyboard() {
+        val state = freshState()
+        state.updateKeyboardScale(1.45f)
+        state.selectMode(GameMode.HARD)
+        state.playAndReveal(state.chooseGuess(listOf("PLANET", "SILVER", "GARDEN")))
+        state.playAndReveal(state.chooseGuess(listOf("CRADLE", "FLOWER", "BRIDGE")))
+        state.typeDraft("ST")
+        compose.setContent { TilewiseApp(state) }
+        capture("32_hard_tall_keyboard.png")
+    }
+
+    @Test
+    fun settingsKeyboardControls() {
+        val state = freshState()
+        state.updateKeyboardScale(1.35f)
+        state.openSettings()
+        compose.setContent { TilewiseApp(state) }
+        compose.waitForIdle()
+        compose.onAllNodes(hasScrollAction())[0].performTouchInput { swipeUp() }
+        capture("33_settings_keyboard.png", settleMillis = 700)
+    }
+
+    @Test
+    fun dailyHubWithMiniPuzzles() {
+        val state = freshState()
+        state.openDailyHub()
+        compose.setContent { TilewiseApp(state) }
+        capture("34_daily_hub.png")
     }
 }

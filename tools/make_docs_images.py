@@ -40,6 +40,17 @@ MAPPING = {
     "21_colour_blind_assist.png": "assist.png",
     "22_stats_empty.png": "stats-empty.png",
     "23_badges_scrolled.png": "badges-detail.png",
+    "24_game_switcher.png": "game-switcher.png",
+    "25_hive.png": "hive.png",
+    "26_scramble.png": "scramble.png",
+    "27_ladder.png": "ladder.png",
+    "28_groups.png": "groups.png",
+    "29_swap.png": "swap.png",
+    "30_mini_result.png": "mini-result.png",
+    "31_stats_shelf.png": "stats-shelf.png",
+    "32_hard_tall_keyboard.png": "hard-tall-keyboard.png",
+    "33_settings_keyboard.png": "settings-keyboard.png",
+    "34_daily_hub.png": "daily-hub.png",
 }
 
 FONT_BOLD = str(FONT_DIR / "figtree_extrabold.ttf")
@@ -140,11 +151,19 @@ def main() -> None:
         top=204,
     )
     make_hero(
+        [OUT / "hive.png", OUT / "ladder.png", OUT / "groups.png"],
+        "puzzles-row.png",
+        "Five more ways to play",
+        "Hive, Scramble, Ladder, Groups and Swap — five new puzzles with daily challenges.",
+        "40 Hive boards  |  42 Scramble boards  |  40 Ladders  |  12 Groups  |  32 Swap squares",
+        top=204,
+    )
+    make_hero(
         [OUT / "daily.png", OUT / "stats.png", OUT / "library.png"],
         "insights-row.png",
-        "More than a daily word",
-        "Daily streaks, honest stats, badges and a searchable offline dictionary.",
-        "Same three daily words for everyone  |  12 collectible badges  |  19,684 definitions",
+        "A daily hub and a puzzle shelf",
+        "Eight daily puzzles, a Word of the Day, stats for every mode and a searchable word bank.",
+        "Puzzle of the Day  |  Word of the Day  |  12 badges  |  19,684 definitions",
         top=204,
     )
 

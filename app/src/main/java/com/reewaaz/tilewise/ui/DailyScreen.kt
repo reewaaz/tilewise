@@ -3,9 +3,11 @@ package com.reewaaz.tilewise.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,23 +27,34 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.reewaaz.tilewise.core.DailyMetrics
 import com.reewaaz.tilewise.core.DailyPuzzle
 import com.reewaaz.tilewise.core.DailyResult
 import com.reewaaz.tilewise.core.DailyResults
 import com.reewaaz.tilewise.core.GameMode
+import com.reewaaz.tilewise.core.MiniGame
+import com.reewaaz.tilewise.core.MiniResult
+import com.reewaaz.tilewise.core.WordOfTheDay
+import com.reewaaz.tilewise.core.wordOfTheDay
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -50,73 +63,149 @@ import java.util.Locale
 @Composable
 fun DailyScreen(state: TilewiseState, modifier: Modifier = Modifier) {
     val colors = LocalTileColors.current
+    val context = LocalContext.current
     val today = state.today
     val todayKey = DailyPuzzle.dateKey(today)
     val results = state.dailyResults[todayKey] ?: emptyMap()
-    val solvedToday = GameMode.entries.count { results[it]?.won == true }
-    val playedToday = GameMode.entries.count { results[it] != null }
-    val streak = DailyMetrics.currentStreak(state.dailyResults, today)
-    val bestStreak = DailyMetrics.bestStreak(state.dailyResults)
+    val miniResults = state.miniDailyResults[todayKey] ?: emptyMap()
+    val miniSolvedDays = remember(state.miniDailyResults) { state.miniSolvedDates() }
+    val solvedToday = state.solvedTodayCount()
+    val playedToday = state.playedTodayCount()
+    val streak = state.dailyStreak()
+    val bestStreak = state.bestDailyStreak()
+    val word = remember(today) { wordOfTheDay(today, state.repository) }
+    val notice = state.dailyResultNotice
 
-    BackHandler { state.goBack() }
-    AppBackground(mode = null, modifier = modifier) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding(),
+    BackHandler(enabled = notice == null) { state.goBack() }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        AppBackground(
+            mode = null,
+            modifier = if (notice != null) Modifier.clearAndSetSemantics {} else Modifier,
         ) {
-            SubScreenTopBar(title = "Daily", onBack = { state.goBack() })
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp),
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding(),
             ) {
-                DailyHeroCard(
-                    today = today,
-                    results = results,
-                    solvedToday = solvedToday,
-                    playedToday = playedToday,
-                    streak = streak,
-                    bestStreak = bestStreak,
-                )
-                Spacer(Modifier.height(16.dp))
-
-                GameMode.entries.forEach { mode ->
-                    val result = results[mode]
-                    val inProgress = state.controllers[mode]
-                        ?.takeIf { it.isDaily && !it.completed && it.dateKey == todayKey }
-                        ?.guesses?.size
-                    val answer = if (result != null && !result.won) {
-                        DailyPuzzle.answerFor(today, mode, state.repository.answers(mode.length))
-                    } else {
-                        null
-                    }
-                    DailyModeCard(
-                        mode = mode,
-                        result = result,
-                        inProgressGuesses = inProgress,
-                        missedAnswer = answer,
-                        onClick = { state.openDaily(mode, today) },
+                SubScreenTopBar(title = "Puzzle of the Day", onBack = { state.goBack() })
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp),
+                ) {
+                    DailyHeroCard(
+                        today = today,
+                        results = results,
+                        miniResults = miniResults,
+                        solvedToday = solvedToday,
+                        playedToday = playedToday,
+                        streak = streak,
+                        bestStreak = bestStreak,
                     )
-                    Spacer(Modifier.height(10.dp))
-                }
+                    Spacer(Modifier.height(14.dp))
 
-                Spacer(Modifier.height(6.dp))
-                MonthCalendarCard(today = today, dailyResults = state.dailyResults)
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = "Daily puzzles follow your device's local date and reset at midnight. The calendar marks today with a ring; the three dots below a date show which modes were played.",
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp),
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp, lineHeight = 16.sp),
-                    color = colors.inkFaint,
-                )
-                Spacer(Modifier.height(22.dp))
+                    WordOfTheDayCard(
+                        word = word,
+                        today = today,
+                        onShare = {
+                            shareText(
+                                context,
+                                buildWordOfDayShare(word, today),
+                                chooserTitle = "Share the Word of the Day",
+                            )
+                        },
+                    )
+                    Spacer(Modifier.height(16.dp))
+
+                    HubSectionHeader(title = "Word Guess · daily", count = "3 puzzles")
+                    Spacer(Modifier.height(7.dp))
+                    GameMode.entries.forEach { mode ->
+                        val result = results[mode]
+                        val inProgress = state.controllers[mode]
+                            ?.takeIf { it.isDaily && !it.completed && it.dateKey == todayKey }
+                            ?.guesses?.size
+                        val answer = if (result != null && !result.won) {
+                            DailyPuzzle.answerFor(today, mode, state.repository.answers(mode.length))
+                        } else {
+                            null
+                        }
+                        DailyModeCard(
+                            mode = mode,
+                            result = result,
+                            inProgressGuesses = inProgress,
+                            missedAnswer = answer,
+                            onClick = { state.openDaily(mode, today) },
+                        )
+                        Spacer(Modifier.height(10.dp))
+                    }
+
+                    Spacer(Modifier.height(4.dp))
+                    HubSectionHeader(title = "More puzzles · daily", count = "5 puzzles")
+                    Spacer(Modifier.height(7.dp))
+                    MiniGame.entries.toList().chunked(2).forEach { rowGames ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            rowGames.forEach { game ->
+                                val live = state.miniControllers[game]
+                                    ?.takeIf { it.isDaily && it.dateKey == todayKey && !it.completed }
+                                DailyMiniCard(
+                                    game = game,
+                                    result = miniResults[game],
+                                    inProgress = live != null,
+                                    onClick = { state.openMiniDaily(game, today) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            if (rowGames.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                        Spacer(Modifier.height(8.dp))
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+                    MonthCalendarCard(today = today, dailyResults = state.dailyResults, miniSolvedDays = miniSolvedDays)
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        text = "Eight daily puzzles follow your device's local date and reset at midnight. The calendar marks today with a ring and tints every day with a solved puzzle; the dots show which Word Guess modes and extra puzzles were solved.",
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp, lineHeight = 16.sp),
+                        color = colors.inkFaint,
+                    )
+                    Spacer(Modifier.height(22.dp))
+                }
             }
         }
+        if (notice != null) {
+            MiniDailyResultNoticeOverlay(state = state, result = notice)
+        }
+    }
+}
+
+private fun buildWordOfDayShare(word: WordOfTheDay, date: LocalDate): String = buildString {
+    append("Tilewise Word of the Day · ").append(DailyPuzzle.shortDate(date)).append('\n')
+    append(word.word).append(" · ").append(word.mode.length).append(" letters\n")
+    word.definition?.let { append(it.partOfSpeech).append(" · ").append(it.definition).append('\n') }
+    append("\nPlay Tilewise: ").append(REPO_URL)
+}
+
+@Composable
+private fun HubSectionHeader(title: String, count: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SectionLabel(text = title, modifier = Modifier.weight(1f))
+        Text(
+            text = count,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 11.sp),
+            color = LocalTileColors.current.inkMuted,
+        )
     }
 }
 
@@ -124,6 +213,7 @@ fun DailyScreen(state: TilewiseState, modifier: Modifier = Modifier) {
 private fun DailyHeroCard(
     today: LocalDate,
     results: Map<GameMode, DailyResult>,
+    miniResults: Map<MiniGame, MiniResult>,
     solvedToday: Int,
     playedToday: Int,
     streak: Int,
@@ -133,14 +223,14 @@ private fun DailyHeroCard(
     SoftCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(26.dp),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp),
+        contentPadding = PaddingValues(18.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                SectionLabel(text = "Today's puzzles", color = colors.brandText)
+                SectionLabel(text = "Puzzle of the Day", color = colors.brandText)
                 Spacer(Modifier.height(5.dp))
                 Text(
                     text = DailyPuzzle.prettyDate(today),
@@ -153,7 +243,7 @@ private fun DailyHeroCard(
                 )
                 Spacer(Modifier.height(5.dp))
                 Text(
-                    text = "Same three words for everyone, every day.",
+                    text = "Eight puzzles. One daily ritual. Same for everyone.",
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
                     color = colors.inkMuted,
                 )
@@ -190,12 +280,28 @@ private fun DailyHeroCard(
         Spacer(Modifier.height(14.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             GameMode.entries.forEach { mode ->
                 val result = results[mode]
                 val barColor = when {
                     result?.won == true -> colors.mode(mode).accent
+                    result != null -> colors.inkFaint
+                    else -> colors.track
+                }
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(6.dp)
+                        .clip(CircleShape)
+                        .background(barColor),
+                )
+            }
+            Spacer(Modifier.width(3.dp))
+            MiniGame.entries.forEach { game ->
+                val result = miniResults[game]
+                val barColor = when {
+                    result?.won == true -> colors.mode(game.accentMode).accent
                     result != null -> colors.inkFaint
                     else -> colors.track
                 }
@@ -214,15 +320,188 @@ private fun DailyHeroCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "$playedToday of 3 played" + if (solvedToday > 0) " · $solvedToday solved" else "",
+                text = "$playedToday of 8 played" + if (solvedToday > 0) " · $solvedToday solved" else "",
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp),
                 color = colors.inkMuted,
             )
             Text(
-                text = if (bestStreak > 0) "Best: $bestStreak ${if (bestStreak == 1) "day" else "days"}" else "Win one to start a streak",
+                text = if (bestStreak > 0) "Best: $bestStreak ${if (bestStreak == 1) "day" else "days"}" else "Solve one to start a streak",
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp),
                 color = colors.inkMuted,
+            )
+        }
+    }
+}
+
+@Composable
+private fun WordOfTheDayCard(word: WordOfTheDay, today: LocalDate, onShare: () -> Unit) {
+    val colors = LocalTileColors.current
+    val palette = colors.mode(word.mode)
+    SoftCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(26.dp),
+        contentPadding = PaddingValues(18.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                SectionLabel(text = "Word of the Day", color = palette.accentText)
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    text = word.word,
+                    style = MaterialTheme.typography.displaySmall.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 31.sp,
+                        letterSpacing = 2.sp,
+                    ),
+                    color = colors.ink,
+                )
+                Spacer(Modifier.height(6.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(palette.accentSoft)
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            text = "${word.mode.length} LETTERS · ${word.mode.label.uppercase()}",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 9.5.sp, letterSpacing = 0.6.sp),
+                            color = palette.accentText,
+                            maxLines = 1,
+                        )
+                    }
+                    Text(
+                        text = DailyPuzzle.shortDate(today),
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 10.sp, letterSpacing = 0.5.sp),
+                        color = colors.inkFaint,
+                    )
+                }
+            }
+            SquareIconButton(
+                icon = Icons.Outlined.Share,
+                contentDescription = "Share Word of the Day",
+                onClick = onShare,
+                size = 38.dp,
+                container = colors.surfaceMuted,
+                borderColor = colors.border,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        val definition = word.definition
+        if (definition != null) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(colors.surfaceMuted)
+                    .padding(horizontal = 15.dp, vertical = 12.dp),
+            ) {
+                Text(
+                    text = definition.partOfSpeech.uppercase(),
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 0.9.sp),
+                    color = palette.accentText,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = definition.definition,
+                    style = TextStyle(
+                        fontFamily = InstrumentSerif,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 18.sp,
+                        lineHeight = 23.sp,
+                    ),
+                    color = colors.ink,
+                )
+            }
+        } else {
+            Text(
+                text = "A six-letter word picked fresh for today. Look it up in the Word bank for more.",
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
+                color = colors.inkMuted,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DailyMiniCard(
+    game: MiniGame,
+    result: MiniResult?,
+    inProgress: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalTileColors.current
+    val palette = colors.mode(game.accentMode)
+    val status = when {
+        result?.won == true -> "Solved · ${result.score} pts"
+        result != null -> when (game) {
+            MiniGame.GROUPS -> "Out of tries"
+            MiniGame.SWAP -> "Out of swaps"
+            else -> "Finished"
+        }
+        inProgress -> "In progress"
+        else -> "Not started yet"
+    }
+    SoftCard(
+        modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
+        borderColor = if (result?.won == true) palette.accent.copy(alpha = 0.40f) else colors.border,
+        contentPadding = PaddingValues(horizontal = 11.dp, vertical = 11.dp),
+        onClick = onClick,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(palette.accentSoft),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = miniGameIcon(game),
+                    contentDescription = null,
+                    tint = palette.accentText,
+                    modifier = Modifier.size(19.dp),
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = game.title,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold, fontSize = 14.sp),
+                    color = colors.ink,
+                    maxLines = 1,
+                )
+                Spacer(Modifier.height(1.dp))
+                Text(
+                    text = status,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 10.5.sp,
+                        lineHeight = 14.sp,
+                    ),
+                    color = if (result?.won == true || inProgress) palette.accentText else colors.inkMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.width(3.dp))
+            Icon(
+                imageVector = if (result?.won == true) Icons.Outlined.Check else Icons.Outlined.ChevronRight,
+                contentDescription = null,
+                tint = if (result?.won == true) palette.accentText else colors.inkFaint,
+                modifier = Modifier.size(17.dp),
             )
         }
     }
@@ -261,10 +540,12 @@ private fun DailyModeCard(
     }
 
     SoftCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = "Daily ${mode.label} · ${mode.length} letters" },
         shape = RoundedCornerShape(22.dp),
         borderColor = if (result?.won == true) palette.accent.copy(alpha = 0.40f) else colors.border,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 13.dp),
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 13.dp),
         onClick = onClick,
     ) {
         Row(
@@ -331,7 +612,7 @@ private fun DailyModeCard(
 }
 
 @Composable
-private fun MonthCalendarCard(today: LocalDate, dailyResults: DailyResults) {
+private fun MonthCalendarCard(today: LocalDate, dailyResults: DailyResults, miniSolvedDays: Set<LocalDate>) {
     val colors = LocalTileColors.current
     val month = YearMonth.from(today)
     val firstDay = month.atDay(1)
@@ -345,7 +626,7 @@ private fun MonthCalendarCard(today: LocalDate, dailyResults: DailyResults) {
     SoftCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 16.dp),
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 16.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -361,7 +642,7 @@ private fun MonthCalendarCard(today: LocalDate, dailyResults: DailyResults) {
                 Box(Modifier.size(6.dp).clip(CircleShape).background(colors.brandAccent))
                 Spacer(Modifier.width(5.dp))
                 Text(
-                    text = "Daily solved",
+                    text = "Puzzle solved",
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 10.5.sp),
                     color = colors.inkMuted,
                 )
@@ -393,6 +674,7 @@ private fun MonthCalendarCard(today: LocalDate, dailyResults: DailyResults) {
                             date = date,
                             today = today,
                             dailyResults = dailyResults,
+                            miniSolved = date in miniSolvedDays,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -401,12 +683,12 @@ private fun MonthCalendarCard(today: LocalDate, dailyResults: DailyResults) {
         }
         Spacer(Modifier.height(8.dp))
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GameMode.entries.forEachIndexed { index, mode ->
-                if (index > 0) Spacer(Modifier.width(12.dp))
+                if (index > 0) Spacer(Modifier.width(10.dp))
                 Box(
                     modifier = Modifier
                         .size(5.dp)
@@ -415,11 +697,24 @@ private fun MonthCalendarCard(today: LocalDate, dailyResults: DailyResults) {
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    text = "${mode.label} · ${mode.length}",
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 10.sp, letterSpacing = 0.2.sp),
+                    text = mode.label,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 9.5.sp, letterSpacing = 0.1.sp),
                     color = colors.inkMuted,
                 )
             }
+            Spacer(Modifier.width(10.dp))
+            Box(
+                modifier = Modifier
+                    .size(5.dp)
+                    .clip(CircleShape)
+                    .background(colors.brandAccent),
+            )
+            Spacer(Modifier.width(4.dp))
+            Text(
+                text = "More",
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 9.5.sp, letterSpacing = 0.1.sp),
+                color = colors.inkMuted,
+            )
         }
     }
 }
@@ -429,12 +724,13 @@ private fun CalendarDayCell(
     date: LocalDate,
     today: LocalDate,
     dailyResults: DailyResults,
+    miniSolved: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalTileColors.current
     val dateKey = date.toString()
     val dayResults = dailyResults[dateKey] ?: emptyMap()
-    val solvedAny = dayResults.values.any { it.won }
+    val solvedAny = dayResults.values.any { it.won } || miniSolved
     val isToday = date == today
     val isFuture = date.isAfter(today)
     val textColor = when {
@@ -490,6 +786,12 @@ private fun CalendarDayCell(
                         .background(dotColor),
                 )
             }
+            Box(
+                modifier = Modifier
+                    .size(3.5.dp)
+                    .clip(CircleShape)
+                    .background(if (miniSolved) colors.brandAccent else Color.Transparent),
+            )
         }
     }
 }

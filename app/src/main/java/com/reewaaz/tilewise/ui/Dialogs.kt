@@ -133,8 +133,8 @@ fun ResultOverlay(
     val guessCount = controller.guesses.size
     val definition = state.repository.definition(controller.answer)
     val overall = state.stats.overall
-    val dailyStreak = DailyMetrics.currentStreak(state.dailyResults, state.today)
-    val bestDaily = DailyMetrics.bestStreak(state.dailyResults)
+    val dailyStreak = state.dailyStreak()
+    val bestDaily = state.bestDailyStreak()
     val todayWins = DailyMetrics.wonModes(state.dailyResults, state.today).size
 
     ModalOverlay(onDismiss = onDismiss) {
@@ -428,10 +428,9 @@ fun HowToPlayOverlay(onDismiss: () -> Unit) {
 
         Spacer(Modifier.height(16.dp))
         TipRow("Three moods, three lengths", "Switch with the pills under the title: Easy is 4 letters, Medium 5, Hard 6. Each has its own colours.")
-        TipRow("One hint per word", "Tap the lightbulb to reveal a letter in the row you are typing. The little corner badge marks it as a hint.")
-        TipRow("Daily puzzle", "The calendar holds three words each day — the same ones for everyone. Solve any daily word to grow your streak.")
-        TipRow("Stats, badges & word bank", "The chart icon opens your win rate, guess distribution, twelve badges and the full offline dictionary.")
-        TipRow("Colour-blind assist", "Turn on shape markers in Settings if you prefer ticks, diamonds and dashes alongside colour.")
+        TipRow("One hint, five extra puzzles", "Tap the lightbulb for a revealed letter or word. Tap the title with the arrow to switch between Word Guess, Hive, Scramble, Ladder, Groups and Swap.")
+        TipRow("Puzzle of the Day", "The calendar holds eight daily puzzles, a Word of the Day and a streak calendar. Everything resets at midnight.")
+        TipRow("Stats, badges & word bank", "The chart icon opens your win rate, guess distribution, twelve badges and the offline dictionary. Sounds, keyboard height and colour-blind markers live in Settings.")
 
         Spacer(Modifier.height(18.dp))
         FilledPillButton(

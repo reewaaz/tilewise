@@ -20,7 +20,7 @@ import java.time.LocalDate
 import java.util.Locale
 import kotlin.random.Random
 
-enum class ToastTone { INFO, ERROR, HINT }
+enum class ToastTone { INFO, ERROR, HINT, SUCCESS }
 
 data class ToastMessage(val id: Long, val text: String, val tone: ToastTone)
 
